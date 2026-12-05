@@ -13,7 +13,7 @@ export function StatCard({
   value,
   subtitle,
   icon: Icon,
-  accentClass = 'bg-indigo-50 text-indigo-600',
+  accentClass = 'bg-teal-50 text-teal-600',
 }: StatCardProps) {
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">

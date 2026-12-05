@@ -51,7 +51,7 @@ export function DashboardPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             to="/admins"
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:from-teal-700 hover:to-cyan-700"
           >
             <UserPlus className="h-4 w-4" />
             <span>Add Admin</span>
@@ -60,7 +60,7 @@ export function DashboardPage() {
             to="/broadcast"
             className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
           >
-            <Megaphone className="h-4 w-4 text-indigo-600" />
+            <Megaphone className="h-4 w-4 text-teal-600" />
             <span>Send Broadcast</span>
           </Link>
         </div>
@@ -73,7 +73,7 @@ export function DashboardPage() {
           value={mockAdmins.length}
           subtitle="Active super & sub admins"
           icon={UserCog}
-          accentClass="bg-indigo-50 text-indigo-600"
+          accentClass="bg-teal-50 text-teal-600"
         />
         <StatCard
           label="Total Students / Users"
@@ -115,8 +115,8 @@ export function DashboardPage() {
             >
               <defs>
                 <linearGradient id="chatsGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#4f46e5" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#0d9488" stopOpacity={0.28} />
+                  <stop offset="95%" stopColor="#0d9488" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -142,7 +142,7 @@ export function DashboardPage() {
                 type="monotone"
                 dataKey="chats"
                 name="AI Chats"
-                stroke="#4f46e5"
+                stroke="#0d9488"
                 strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#chatsGrad)"
@@ -162,7 +162,7 @@ export function DashboardPage() {
             </h2>
             <Link
               to="/users"
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+              className="inline-flex items-center gap-1 text-xs font-medium text-teal-600 hover:text-teal-700"
             >
               <span>View all</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -203,7 +203,7 @@ export function DashboardPage() {
             </h2>
             <Link
               to="/history"
-              className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700"
+              className="inline-flex items-center gap-1 text-xs font-medium text-teal-600 hover:text-teal-700"
             >
               <span>View all</span>
               <ArrowRight className="h-3.5 w-3.5" />

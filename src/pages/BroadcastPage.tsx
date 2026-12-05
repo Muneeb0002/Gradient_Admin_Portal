@@ -53,7 +53,7 @@ export function BroadcastPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center gap-2.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
           <Megaphone className="h-5 w-5" />
         </div>
         <div>
@@ -85,7 +85,7 @@ export function BroadcastPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g., New Physics Quiz Available!"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:outline-none"
             />
           </div>
 
@@ -107,7 +107,7 @@ export function BroadcastPage() {
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="Write the notification message for all students..."
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:outline-none"
             />
           </div>
 
@@ -124,14 +124,14 @@ export function BroadcastPage() {
               value={dataJson}
               onChange={(e) => setDataJson(e.target.value)}
               placeholder='{"screen": "quiz"}'
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-800 placeholder:text-slate-400 focus:border-teal-500 focus:bg-white focus:ring-2 focus:ring-teal-500/20 focus:outline-none"
             />
           </div>
 
           <div className="flex justify-end pt-1">
             <button
               type="submit"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:from-teal-700 hover:to-cyan-700"
             >
               <Send className="h-4 w-4" />
               <span>Send Broadcast</span>
@@ -144,11 +144,11 @@ export function BroadcastPage() {
           {/* Mobile Preview Box */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
             <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-900">
-              <Smartphone className="h-4 w-4 text-indigo-600" />
+              <Smartphone className="h-4 w-4 text-teal-600" />
               <span>Mobile Preview</span>
             </div>
 
-            <div className="rounded-2xl bg-slate-900 p-4">
+            <div className="rounded-2xl bg-[#162032] p-4">
               <div className="mb-3 flex items-center justify-between text-[11px] text-slate-400">
                 <span>9:41</span>
                 <span>5G • 100%</span>
@@ -156,7 +156,7 @@ export function BroadcastPage() {
 
               <div className="rounded-xl bg-white/95 p-3.5 shadow-sm">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-teal-600 to-cyan-600 text-white">
                     <Bell className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">

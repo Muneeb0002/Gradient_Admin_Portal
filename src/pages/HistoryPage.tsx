@@ -64,7 +64,7 @@ export function HistoryPage() {
                 onClick={() => setModeFilter(mode)}
                 className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium capitalize transition ${
                   modeFilter === mode
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-xs'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -80,7 +80,7 @@ export function HistoryPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search username or query..."
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3.5 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3.5 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:outline-none"
             />
           </div>
         </div>
@@ -145,7 +145,7 @@ export function HistoryPage() {
                         onClick={() => setSelectedChat(item)}
                         className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
                       >
-                        <Eye className="h-3.5 w-3.5 text-indigo-600" />
+                        <Eye className="h-3.5 w-3.5 text-teal-600" />
                         <span>View Full Chat</span>
                       </button>
                     </td>
@@ -198,8 +198,8 @@ export function HistoryPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
-              <p className="mb-1.5 text-xs font-semibold tracking-wide text-indigo-600 uppercase">
+            <div className="rounded-xl border border-teal-100 bg-teal-50/40 p-4">
+              <p className="mb-1.5 text-xs font-semibold tracking-wide text-teal-700 uppercase">
                 AI Answer
               </p>
               <div className="max-h-72 overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap text-slate-800">
