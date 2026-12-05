@@ -33,23 +33,16 @@ export function RouteTransitionLoader() {
     <div
       aria-live="polite"
       aria-label="Loading page"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0f172a]/80 backdrop-blur-sm transition-opacity"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-white/85 backdrop-blur-xs"
     >
-      <div className="relative flex h-28 w-28 items-center justify-center">
-        {/* Outer rotating gradient ring */}
-        <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-[#2dd4bf] border-r-[#0d9488]" />
-        {/* Subtle inner glow ring */}
-        <div className="absolute inset-2 animate-pulse rounded-full border border-[#2dd4bf]/30" />
-        {/* Centered Gradiant Logo */}
+      <div className="relative flex h-20 w-20 items-center justify-center">
+        <div className="absolute inset-0 animate-spin rounded-full border-2 border-slate-200 border-t-[#0d9488]" />
         <img
           src={logoImg}
-          alt="Gradiant Logo"
-          className="h-20 w-20 rounded-2xl object-cover shadow-lg ring-2 ring-[#2dd4bf]/40"
+          alt="Gradiant"
+          className="h-12 w-12 rounded-xl object-cover shadow-xs ring-1 ring-slate-200/80"
         />
       </div>
-      <p className="mt-4 text-xs font-medium tracking-widest text-[#5eead4] uppercase">
-        Loading...
-      </p>
     </div>
   );
 }
