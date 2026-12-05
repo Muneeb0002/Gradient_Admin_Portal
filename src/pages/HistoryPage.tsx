@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Eye, MessageSquareText, Search } from 'lucide-react';
+import { Eye, Search } from 'lucide-react';
 import { Modal } from '../components/common/Modal';
 import { mockHistory } from '../data/mockData';
 import type { ChatHistoryItem } from '../types';
@@ -38,25 +38,20 @@ export function HistoryPage() {
   }, [search, modeFilter]);
 
   return (
-    <div className="space-y-5">
-      {/* Top Bar + Search + Mode Filter */}
-      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-            <MessageSquareText className="h-5 w-5" />
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              AI Chat History ({filteredHistory.length})
-            </h2>
-            <p className="text-xs text-slate-500">
-              Filter by mode or search student questions and AI responses
-            </p>
-          </div>
+    <div className="mx-auto max-w-7xl space-y-5">
+      {/* Header Row + Filters */}
+      <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+        <div>
+          <h2 className="text-base font-semibold text-slate-900">
+            AI Chat Logs ({filteredHistory.length})
+          </h2>
+          <p className="text-xs text-slate-500">
+            Filter interactions by mode or search student questions.
+          </p>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
             {(['all', 'chat', 'quiz'] as const).map((mode) => (
               <button
                 key={mode}
@@ -64,8 +59,8 @@ export function HistoryPage() {
                 onClick={() => setModeFilter(mode)}
                 className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium capitalize transition ${
                   modeFilter === mode
-                    ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100'
+                    ? 'bg-[#162032] text-white'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {mode}
@@ -73,31 +68,31 @@ export function HistoryPage() {
             ))}
           </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search username or query..."
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3.5 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:outline-none"
+              placeholder="Search logs..."
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
             />
           </div>
         </div>
       </div>
 
       {/* History Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50 text-xs font-medium text-slate-500 uppercase">
+            <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
               <tr>
-                <th className="px-5 py-3.5">Username</th>
-                <th className="px-5 py-3.5">Mode</th>
-                <th className="px-5 py-3.5">Marks</th>
-                <th className="px-5 py-3.5">Query Preview</th>
-                <th className="px-5 py-3.5">Date</th>
-                <th className="px-5 py-3.5 text-right">Details</th>
+                <th className="px-5 py-3">User</th>
+                <th className="px-5 py-3">Mode</th>
+                <th className="px-5 py-3">Marks</th>
+                <th className="px-5 py-3">Query</th>
+                <th className="px-5 py-3">Timestamp</th>
+                <th className="px-5 py-3 text-right">Details</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -114,39 +109,33 @@ export function HistoryPage() {
                 filteredHistory.map((item) => (
                   <tr
                     key={item.id ?? item.createdAt}
-                    className="hover:bg-slate-50/70"
+                    className="transition hover:bg-slate-50/60"
                   >
-                    <td className="px-5 py-3.5 font-medium text-slate-900">
+                    <td className="px-5 py-3 font-medium text-slate-900">
                       @{item.username}
                     </td>
-                    <td className="px-5 py-3.5">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                          item.mode === 'quiz'
-                            ? 'bg-purple-50 text-purple-700'
-                            : 'bg-sky-50 text-sky-700'
-                        }`}
-                      >
+                    <td className="px-5 py-3">
+                      <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700 capitalize">
                         {item.mode}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-slate-600">
+                    <td className="px-5 py-3 text-slate-600 tabular-nums">
                       {item.marks ?? '—'}
                     </td>
-                    <td className="max-w-xs truncate px-5 py-3.5 text-slate-600">
+                    <td className="max-w-xs truncate px-5 py-3 text-slate-600">
                       {item.query}
                     </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap text-xs text-slate-500">
+                    <td className="px-5 py-3 whitespace-nowrap text-xs text-slate-500 tabular-nums">
                       {formatDateTime(item.createdAt)}
                     </td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-5 py-3 text-right">
                       <button
                         type="button"
                         onClick={() => setSelectedChat(item)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
                       >
-                        <Eye className="h-3.5 w-3.5 text-teal-600" />
-                        <span>View Full Chat</span>
+                        <Eye className="h-3.5 w-3.5 text-slate-500" />
+                        <span>View</span>
                       </button>
                     </td>
                   </tr>
@@ -161,7 +150,7 @@ export function HistoryPage() {
       <Modal
         open={Boolean(selectedChat)}
         onClose={() => setSelectedChat(null)}
-        title="Full AI Chat Log"
+        title="Chat Log Detail"
         description={
           selectedChat
             ? `@${selectedChat.username} • ${formatDateTime(selectedChat.createdAt)}`
@@ -172,25 +161,19 @@ export function HistoryPage() {
         {selectedChat && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                  selectedChat.mode === 'quiz'
-                    ? 'bg-purple-50 text-purple-700'
-                    : 'bg-sky-50 text-sky-700'
-                }`}
-              >
+              <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 capitalize">
                 Mode: {selectedChat.mode}
               </span>
               {selectedChat.marks !== null &&
                 selectedChat.marks !== undefined && (
-                  <span className="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                  <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 tabular-nums">
                     Marks: {selectedChat.marks}
                   </span>
                 )}
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="mb-1.5 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+              <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 Student Question
               </p>
               <p className="text-sm leading-relaxed whitespace-pre-wrap text-slate-900">
@@ -198,9 +181,9 @@ export function HistoryPage() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-teal-100 bg-teal-50/40 p-4">
-              <p className="mb-1.5 text-xs font-semibold tracking-wide text-teal-700 uppercase">
-                AI Answer
+            <div className="rounded-lg border border-slate-200 bg-white p-4">
+              <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+                AI Response
               </p>
               <div className="max-h-72 overflow-y-auto text-sm leading-relaxed whitespace-pre-wrap text-slate-800">
                 {selectedChat.answer}
@@ -211,7 +194,7 @@ export function HistoryPage() {
               <button
                 type="button"
                 onClick={() => setSelectedChat(null)}
-                className="cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
               >
                 Close
               </button>

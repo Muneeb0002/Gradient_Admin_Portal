@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight,
+  ArrowUpRight,
   Megaphone,
   MessageSquareText,
   UserCog,
@@ -37,89 +37,87 @@ export function DashboardPage() {
   const recentQueries = mockHistory.slice(0, 5);
 
   return (
-    <div className="space-y-6">
-      {/* Quick Actions Banner */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center">
+    <div className="mx-auto max-w-7xl space-y-6">
+      {/* Compact Header Action Row */}
+      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Quick Actions
-          </h2>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Manage admins, monitor student activity, or send announcements.
+          <h2 className="text-base font-semibold text-slate-900">Overview</h2>
+          <p className="text-xs text-slate-500">
+            Platform summary across administrators, students, and AI logs.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Link
-            to="/admins"
-            className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:from-teal-700 hover:to-cyan-700"
-          >
-            <UserPlus className="h-4 w-4" />
-            <span>Add Admin</span>
-          </Link>
+
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/broadcast"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
           >
-            <Megaphone className="h-4 w-4 text-teal-600" />
+            <Megaphone className="h-3.5 w-3.5 text-slate-500" />
             <span>Send Broadcast</span>
+          </Link>
+          <Link
+            to="/admins"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0d9488] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e]"
+          >
+            <UserPlus className="h-3.5 w-3.5" />
+            <span>Add Admin</span>
           </Link>
         </div>
       </div>
 
-      {/* 3 KPI Summary Cards */}
+      {/* 3 Crisp KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           label="Total Admins"
           value={mockAdmins.length}
-          subtitle="Active super & sub admins"
+          subtitle="Active accounts"
           icon={UserCog}
-          accentClass="bg-teal-50 text-teal-600"
         />
         <StatCard
-          label="Total Students / Users"
+          label="Total Students"
           value={mockUsers.length}
-          subtitle="Registered learners on app"
+          subtitle="Registered users"
           icon={Users}
-          accentClass="bg-emerald-50 text-emerald-600"
         />
         <StatCard
-          label="Total AI Chats"
+          label="AI Chat Logs"
           value={mockHistory.length}
-          subtitle="Chat & quiz interactions"
+          subtitle="Chat & quiz queries"
           icon={MessageSquareText}
-          accentClass="bg-amber-50 text-amber-600"
         />
       </div>
 
-      {/* Weekly Activity Chart */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+      {/* Activity Chart */}
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="mb-4 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              Weekly AI Usage
-            </h2>
+            <h3 className="text-sm font-semibold text-slate-900">
+              AI Interactions
+            </h3>
             <p className="text-xs text-slate-500">
-              Sample AI queries & active students over the last 7 days
+              Daily query volume over the past 7 days
             </p>
           </div>
-          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-            Sample Data
-          </span>
+          <span className="text-xs font-medium text-slate-400">Last 7d</span>
         </div>
 
-        <div className="h-64 w-full">
+        <div className="h-60 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={mockWeeklyActivity}
-              margin={{ top: 8, right: 12, left: -16, bottom: 0 }}
+              margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
             >
               <defs>
                 <linearGradient id="chatsGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0d9488" stopOpacity={0.28} />
+                  <stop offset="5%" stopColor="#0d9488" stopOpacity={0.14} />
                   <stop offset="95%" stopColor="#0d9488" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="#f1f5f9"
+              />
               <XAxis
                 dataKey="day"
                 tick={{ fontSize: 12, fill: '#64748b' }}
@@ -133,15 +131,16 @@ export function DashboardPage() {
               />
               <Tooltip
                 contentStyle={{
-                  borderRadius: '0.75rem',
+                  borderRadius: '0.5rem',
                   borderColor: '#e2e8f0',
+                  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.06)',
                   fontSize: '0.75rem',
                 }}
               />
               <Area
                 type="monotone"
                 dataKey="chats"
-                name="AI Chats"
+                name="Queries"
                 stroke="#0d9488"
                 strokeWidth={2}
                 fillOpacity={1}
@@ -152,40 +151,44 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Recent Activity: Users + AI Queries */}
+      {/* Recent Tables */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Recent 5 Users */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <h2 className="text-base font-semibold text-slate-900">
-              Recent Users
-            </h2>
+        {/* Recent Students */}
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Recent Students
+            </h3>
             <Link
               to="/users"
-              className="inline-flex items-center gap-1 text-xs font-medium text-teal-600 hover:text-teal-700"
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 transition hover:text-[#0d9488]"
             >
               <span>View all</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-medium text-slate-500">
+              <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
                 <tr>
-                  <th className="px-5 py-3">Student</th>
-                  <th className="px-5 py-3">Email</th>
-                  <th className="px-5 py-3 text-right">Joined</th>
+                  <th className="px-5 py-2.5">Name</th>
+                  <th className="px-5 py-2.5">Email</th>
+                  <th className="px-5 py-2.5 text-right">Joined</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {recentUsers.map((user) => (
-                  <tr key={user.id ?? user.email} className="hover:bg-slate-50/60">
+                  <tr
+                    key={user.id ?? user.email}
+                    className="transition hover:bg-slate-50/60"
+                  >
                     <td className="px-5 py-3 font-medium text-slate-900">
-                      {[user.firstName, user.lastName].filter(Boolean).join(' ') ||
-                        user.username}
+                      {[user.firstName, user.lastName]
+                        .filter(Boolean)
+                        .join(' ') || user.username}
                     </td>
                     <td className="px-5 py-3 text-slate-600">{user.email}</td>
-                    <td className="px-5 py-3 text-right text-xs text-slate-500">
+                    <td className="px-5 py-3 text-right text-xs text-slate-500 tabular-nums">
                       {formatShortDate(user.createdAt)}
                     </td>
                   </tr>
@@ -196,42 +199,39 @@ export function DashboardPage() {
         </div>
 
         {/* Recent AI Queries */}
-        <div className="rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <h2 className="text-base font-semibold text-slate-900">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+            <h3 className="text-sm font-semibold text-slate-900">
               Recent AI Queries
-            </h2>
+            </h3>
             <Link
               to="/history"
-              className="inline-flex items-center gap-1 text-xs font-medium text-teal-600 hover:text-teal-700"
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 transition hover:text-[#0d9488]"
             >
               <span>View all</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-medium text-slate-500">
+              <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
                 <tr>
-                  <th className="px-5 py-3">User</th>
-                  <th className="px-5 py-3">Mode</th>
-                  <th className="px-5 py-3">Query</th>
+                  <th className="px-5 py-2.5">User</th>
+                  <th className="px-5 py-2.5">Mode</th>
+                  <th className="px-5 py-2.5">Query</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {recentQueries.map((item) => (
-                  <tr key={item.id ?? item.createdAt} className="hover:bg-slate-50/60">
+                  <tr
+                    key={item.id ?? item.createdAt}
+                    className="transition hover:bg-slate-50/60"
+                  >
                     <td className="px-5 py-3 font-medium text-slate-900">
                       @{item.username}
                     </td>
                     <td className="px-5 py-3">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-                          item.mode === 'quiz'
-                            ? 'bg-purple-50 text-purple-700'
-                            : 'bg-sky-50 text-sky-700'
-                        }`}
-                      >
+                      <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700 capitalize">
                         {item.mode}
                       </span>
                     </td>

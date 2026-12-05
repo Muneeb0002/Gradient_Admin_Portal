@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Plus, Trash2, UserCog } from 'lucide-react';
+import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal';
 import { Modal } from '../components/common/Modal';
@@ -71,43 +71,38 @@ export function AdminsPage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Top Action Bar */}
+    <div className="mx-auto max-w-7xl space-y-5">
+      {/* Header Row */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
-            <UserCog className="h-5 w-5" />
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              All Admins ({admins.length})
-            </h2>
-            <p className="text-xs text-slate-500">
-              Create new admins or remove existing admin accounts
-            </p>
-          </div>
+        <div>
+          <h2 className="text-base font-semibold text-slate-900">
+            Administrators ({admins.length})
+          </h2>
+          <p className="text-xs text-slate-500">
+            Create new administrator accounts or revoke access.
+          </p>
         </div>
 
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:from-teal-700 hover:to-cyan-700"
+          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0d9488] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e]"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-3.5 w-3.5" />
           <span>Create Admin</span>
         </button>
       </div>
 
       {/* Admins Table */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-100 bg-slate-50 text-xs font-medium text-slate-500 uppercase">
+            <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
               <tr>
-                <th className="px-5 py-3.5">Name</th>
-                <th className="px-5 py-3.5">Email</th>
-                <th className="px-5 py-3.5">Created Date</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
+                <th className="px-5 py-3">Name</th>
+                <th className="px-5 py-3">Email</th>
+                <th className="px-5 py-3">Created</th>
+                <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -117,34 +112,36 @@ export function AdminsPage() {
                     colSpan={4}
                     className="px-5 py-10 text-center text-sm text-slate-500"
                   >
-                    No admins found. Click &quot;Create Admin&quot; to add one.
+                    No administrators found.
                   </td>
                 </tr>
               ) : (
                 admins.map((admin) => {
                   const fullName =
-                    [admin.firstName, admin.lastName].filter(Boolean).join(' ') ||
+                    [admin.firstName, admin.lastName]
+                      .filter(Boolean)
+                      .join(' ') ||
                     admin.name ||
                     '—';
                   return (
                     <tr
                       key={admin.id ?? admin.email}
-                      className="hover:bg-slate-50/70"
+                      className="transition hover:bg-slate-50/60"
                     >
-                      <td className="px-5 py-3.5 font-medium text-slate-900">
+                      <td className="px-5 py-3 font-medium text-slate-900">
                         {fullName}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-600">
+                      <td className="px-5 py-3 text-slate-600">
                         {admin.email}
                       </td>
-                      <td className="px-5 py-3.5 text-slate-500">
+                      <td className="px-5 py-3 text-xs text-slate-500 tabular-nums">
                         {formatDate(admin.createdAt)}
                       </td>
-                      <td className="px-5 py-3.5 text-right">
+                      <td className="px-5 py-3 text-right">
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(admin)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           <span>Delete</span>
@@ -166,8 +163,8 @@ export function AdminsPage() {
           resetForm();
           setCreateOpen(false);
         }}
-        title="Create New Admin"
-        description="Add a new administrator account to the portal."
+        title="Create administrator"
+        description="Add a new administrator account to the console."
       >
         <form onSubmit={handleCreateAdmin} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -184,7 +181,7 @@ export function AdminsPage() {
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder="Ayesha"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
               />
             </div>
             <div>
@@ -200,7 +197,7 @@ export function AdminsPage() {
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 placeholder="Khan"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
               />
             </div>
           </div>
@@ -210,7 +207,7 @@ export function AdminsPage() {
               htmlFor="adminEmail"
               className="mb-1.5 block text-xs font-medium text-slate-700"
             >
-              Email Address
+              Email
             </label>
             <input
               id="adminEmail"
@@ -218,7 +215,7 @@ export function AdminsPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@gradiant.app"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
             />
           </div>
 
@@ -236,13 +233,13 @@ export function AdminsPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute top-1/2 right-3 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -253,20 +250,20 @@ export function AdminsPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-2">
+          <div className="flex items-center justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => {
                 resetForm();
                 setCreateOpen(false);
               }}
-              className="cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="cursor-pointer rounded-lg bg-gradient-to-r from-teal-600 to-cyan-600 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:from-teal-700 hover:to-cyan-700"
+              className="cursor-pointer rounded-lg bg-[#0d9488] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e]"
             >
               Create Admin
             </button>
@@ -279,7 +276,7 @@ export function AdminsPage() {
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
-        title="Delete Admin"
+        title="Delete administrator"
         targetLabel={deleteTarget?.email ?? ''}
       />
     </div>

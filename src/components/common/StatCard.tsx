@@ -5,7 +5,6 @@ interface StatCardProps {
   value: string | number;
   subtitle?: string;
   icon: LucideIcon;
-  accentClass?: string;
 }
 
 export function StatCard({
@@ -13,27 +12,20 @@ export function StatCard({
   value,
   subtitle,
   icon: Icon,
-  accentClass = 'bg-teal-50 text-teal-600',
 }: StatCardProps) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-            {value}
-          </p>
-          {subtitle && (
-            <p className="mt-1.5 text-xs font-medium text-slate-500">
-              {subtitle}
-            </p>
-          )}
-        </div>
-        <div
-          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${accentClass}`}
-        >
-          <Icon className="h-5 w-5" />
-        </div>
+    <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium text-slate-500">{label}</span>
+        <Icon className="h-4 w-4 text-slate-400" />
+      </div>
+      <div className="mt-2.5 flex items-baseline justify-between gap-2">
+        <p className="text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+          {value}
+        </p>
+        {subtitle && (
+          <span className="text-xs text-slate-500">{subtitle}</span>
+        )}
       </div>
     </div>
   );

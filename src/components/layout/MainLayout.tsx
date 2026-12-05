@@ -22,11 +22,11 @@ const NAV_ITEMS = [
 ];
 
 const PAGE_TITLES: Record<string, string> = {
-  '/dashboard': 'Dashboard Overview',
-  '/admins': 'Admins Management',
-  '/users': 'Users / Students Management',
-  '/history': 'AI Chat History Logs',
-  '/broadcast': 'Broadcast Notifications',
+  '/dashboard': 'Dashboard',
+  '/admins': 'Administrators',
+  '/users': 'Students',
+  '/history': 'AI Chat Logs',
+  '/broadcast': 'Broadcasts',
 };
 
 export function MainLayout() {
@@ -35,7 +35,7 @@ export function MainLayout() {
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
 
-  const pageTitle = PAGE_TITLES[location.pathname] ?? 'Admin Portal';
+  const pageTitle = PAGE_TITLES[location.pathname] ?? 'Admin Console';
 
   const handleLogout = () => {
     logout();
@@ -46,33 +46,39 @@ export function MainLayout() {
     <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900">
       {/* Desktop Fixed Sidebar (Hidden on Mobile & Tablet < lg) */}
       <aside
-        className={`hidden h-full shrink-0 transition-all duration-200 lg:block ${
-          collapsed ? 'w-20' : 'w-64'
+        className={`relative hidden h-full shrink-0 border-r border-slate-800/60 bg-[#162032] transition-all duration-200 lg:block ${
+          collapsed ? 'w-[72px]' : 'w-60'
         }`}
       >
-        <div className="flex h-full flex-col justify-between overflow-hidden bg-[#162032] text-slate-100">
+        {/* Subtle hairline grid matching LoginPage */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.04]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
+            backgroundSize: '36px 36px',
+          }}
+        />
+
+        <div className="relative flex h-full flex-col justify-between overflow-hidden text-slate-100">
           <div>
             {/* Brand Header + Collapse Arrow */}
             <div
-              className={`flex h-16 items-center border-b border-white/10 ${
+              className={`flex h-14 items-center border-b border-white/10 ${
                 collapsed ? 'justify-center px-2' : 'justify-between px-4'
               }`}
             >
-              <div className="flex items-center gap-3 overflow-hidden">
+              <div className="flex items-center gap-2.5 overflow-hidden">
                 <img
                   src={logoImg}
-                  alt="Gradiant Logo"
-                  className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-[#2dd4bf]/40"
+                  alt="Gradiant"
+                  className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-white/15"
                 />
                 {!collapsed && (
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold tracking-tight text-white">
-                      Gradiant
-                    </p>
-                    <p className="truncate text-[11px] font-medium text-[#5eead4]">
-                      Super Admin
-                    </p>
-                  </div>
+                  <span className="truncate text-sm font-semibold tracking-tight text-white">
+                    Gradiant
+                  </span>
                 )}
               </div>
 
@@ -82,7 +88,7 @@ export function MainLayout() {
                   onClick={() => setCollapsed(true)}
                   aria-label="Collapse sidebar"
                   title="Collapse sidebar"
-                  className="cursor-pointer rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+                  className="cursor-pointer rounded-md p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -97,7 +103,7 @@ export function MainLayout() {
                   onClick={() => setCollapsed(false)}
                   aria-label="Expand sidebar"
                   title="Expand sidebar"
-                  className="cursor-pointer rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+                  className="cursor-pointer rounded-md p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -105,41 +111,51 @@ export function MainLayout() {
             )}
 
             {/* Navigation Links */}
-            <nav className="space-y-1 p-3">
+            <nav className="space-y-0.5 p-2.5">
               {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
                   title={collapsed ? label : undefined}
                   className={({ isActive }) =>
-                    `flex items-center rounded-lg py-2.5 text-sm font-medium transition ${
-                      collapsed ? 'justify-center px-2' : 'gap-3 px-3.5'
+                    `group flex items-center rounded-md py-2 text-[13px] font-medium transition ${
+                      collapsed ? 'justify-center px-2' : 'gap-3 px-3'
                     } ${
                       isActive
-                        ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-sm'
-                        : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                        ? 'bg-white/10 text-white'
+                        : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
                     }`
                   }
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  {!collapsed && <span className="truncate">{label}</span>}
+                  {({ isActive }) => (
+                    <>
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive
+                            ? 'text-[#2dd4bf]'
+                            : 'text-slate-400 group-hover:text-slate-200'
+                        }`}
+                      />
+                      {!collapsed && <span className="truncate">{label}</span>}
+                    </>
+                  )}
                 </NavLink>
               ))}
             </nav>
           </div>
 
           {/* Fixed Bottom Logout Button */}
-          <div className="shrink-0 border-t border-white/10 p-3">
+          <div className="shrink-0 border-t border-white/10 p-2.5">
             <button
               type="button"
               onClick={handleLogout}
-              title={collapsed ? 'Logout' : undefined}
-              className={`flex w-full cursor-pointer items-center rounded-lg py-2.5 text-sm font-medium text-slate-300 transition hover:bg-rose-500/15 hover:text-rose-300 ${
-                collapsed ? 'justify-center px-2' : 'gap-3 px-3.5'
+              title={collapsed ? 'Sign out' : undefined}
+              className={`flex w-full cursor-pointer items-center rounded-md py-2 text-[13px] font-medium text-slate-400 transition hover:bg-white/5 hover:text-white ${
+                collapsed ? 'justify-center px-2' : 'gap-3 px-3'
               }`}
             >
               <LogOut className="h-4 w-4 shrink-0" />
-              {!collapsed && <span>Logout</span>}
+              {!collapsed && <span>Sign out</span>}
             </button>
           </div>
         </div>
@@ -147,21 +163,21 @@ export function MainLayout() {
 
       {/* Right Column: Fixed Header + Independently Scrollable Main Content */}
       <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:h-16 sm:px-6">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <img
               src={logoImg}
-              alt="Gradiant Logo"
-              className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-teal-500/30 lg:hidden"
+              alt="Gradiant"
+              className="h-7 w-7 shrink-0 rounded-md object-cover ring-1 ring-slate-200 lg:hidden"
             />
-            <h1 className="truncate text-base font-semibold text-slate-900 sm:text-xl">
+            <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-base">
               {pageTitle}
             </h1>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <div className="flex items-center gap-2 rounded-full border border-teal-200/80 bg-teal-50/70 px-2.5 py-1 sm:px-3 sm:py-1.5">
-              <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-teal-600 to-cyan-600 text-xs font-semibold text-white sm:h-7 sm:w-7">
+            <div className="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1">
+              <div className="flex h-5 w-5 items-center justify-center rounded-sm bg-[#162032] text-[11px] font-semibold text-white">
                 {(adminEmail?.[0] ?? 'A').toUpperCase()}
               </div>
               <span className="hidden text-xs font-medium text-slate-700 sm:inline">
@@ -173,9 +189,9 @@ export function MainLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              aria-label="Logout"
-              title="Logout"
-              className="cursor-pointer rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 lg:hidden"
+              aria-label="Sign out"
+              title="Sign out"
+              className="cursor-pointer rounded-md border border-slate-200 bg-white p-1.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 lg:hidden"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -190,7 +206,7 @@ export function MainLayout() {
       {/* Mobile & Tablet Bottom Navigation (< lg) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed right-0 bottom-0 left-0 z-30 border-t border-white/10 bg-[#162032] px-1 py-1.5 shadow-lg lg:hidden"
+        className="fixed right-0 bottom-0 left-0 z-30 border-t border-white/10 bg-[#162032] px-1 py-1.5 lg:hidden"
       >
         <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
           {NAV_ITEMS.map(({ to, shortLabel, icon: Icon }) => (
@@ -198,15 +214,23 @@ export function MainLayout() {
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-medium transition ${
+                `flex flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-[11px] font-medium transition ${
                   isActive
-                    ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-xs'
-                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                    ? 'bg-white/10 text-white'
+                    : 'text-slate-400 hover:text-slate-200'
                 }`
               }
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{shortLabel}</span>
+              {({ isActive }) => (
+                <>
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${
+                      isActive ? 'text-[#2dd4bf]' : 'text-slate-400'
+                    }`}
+                  />
+                  <span className="truncate">{shortLabel}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </div>
