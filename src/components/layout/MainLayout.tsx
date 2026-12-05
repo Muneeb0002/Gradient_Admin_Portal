@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
+  ChevronLeft,
+  ChevronRight,
   LayoutDashboard,
   LogOut,
   Megaphone,
@@ -33,7 +35,8 @@ export function MainLayout() {
   const { adminEmail, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const pageTitle = PAGE_TITLES[location.pathname] ?? 'Admin Portal';
 
@@ -42,43 +45,84 @@ export function MainLayout() {
     navigate('/login', { replace: true });
   };
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#162032] text-slate-100">
+  const renderSidebar = (isCollapsed: boolean, isMobile = false) => (
+    <div className="flex h-full flex-col justify-between overflow-hidden bg-[#162032] text-slate-100">
       <div>
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-          <div className="flex items-center gap-3">
+        {/* Brand Header + Arrow Toggle */}
+        <div
+          className={`flex h-16 items-center border-b border-white/10 ${
+            isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+          }`}
+        >
+          <div className="flex items-center gap-3 overflow-hidden">
             <img
               src={logoImg}
               alt="Gradiant Logo"
-              className="h-10 w-10 rounded-xl object-cover ring-1 ring-[#2dd4bf]/40"
+              className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-[#2dd4bf]/40"
             />
-            <div>
-              <p className="text-sm font-semibold tracking-tight text-white">
-                Gradiant
-              </p>
-              <p className="text-[11px] font-medium text-[#5eead4]">
-                Super Admin
-              </p>
-            </div>
+            {!isCollapsed && (
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold tracking-tight text-white">
+                  Gradiant
+                </p>
+                <p className="truncate text-[11px] font-medium text-[#5eead4]">
+                  Super Admin
+                </p>
+              </div>
+            )}
           </div>
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close sidebar"
-            className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden"
-          >
-            <X className="h-5 w-5" />
-          </button>
+
+          {isMobile ? (
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close sidebar"
+              className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          ) : (
+            !isCollapsed && (
+              <button
+                type="button"
+                onClick={() => setCollapsed(true)}
+                aria-label="Collapse sidebar"
+                title="Collapse sidebar"
+                className="cursor-pointer rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+            )
+          )}
         </div>
 
+        {/* Expand Arrow when collapsed */}
+        {!isMobile && isCollapsed && (
+          <div className="flex justify-center border-b border-white/10 py-2">
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+              className="cursor-pointer rounded-lg p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        {/* Navigation Links */}
         <nav className="space-y-1 p-3">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
-              onClick={() => setSidebarOpen(false)}
+              title={isCollapsed ? label : undefined}
+              onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition ${
+                `flex items-center rounded-lg py-2.5 text-sm font-medium transition ${
+                  isCollapsed ? 'justify-center px-2' : 'gap-3 px-3.5'
+                } ${
                   isActive
                     ? 'bg-gradient-to-r from-teal-600 to-cyan-600 text-white shadow-sm'
                     : 'text-slate-300 hover:bg-white/10 hover:text-white'
@@ -86,48 +130,60 @@ export function MainLayout() {
               }
             >
               <Icon className="h-4 w-4 shrink-0" />
-              <span>{label}</span>
+              {!isCollapsed && <span className="truncate">{label}</span>}
             </NavLink>
           ))}
         </nav>
       </div>
 
-      <div className="border-t border-white/10 p-3">
+      {/* Fixed Bottom Logout Button */}
+      <div className="shrink-0 border-t border-white/10 p-3">
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-rose-500/15 hover:text-rose-300"
+          title={isCollapsed ? 'Logout' : undefined}
+          className={`flex w-full cursor-pointer items-center rounded-lg py-2.5 text-sm font-medium text-slate-300 transition hover:bg-rose-500/15 hover:text-rose-300 ${
+            isCollapsed ? 'justify-center px-2' : 'gap-3 px-3.5'
+          }`}
         >
           <LogOut className="h-4 w-4 shrink-0" />
-          <span>Logout</span>
+          {!isCollapsed && <span>Logout</span>}
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:block">{sidebarContent}</aside>
+    <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900">
+      {/* Desktop Fixed Sidebar (Collapsible, Non-Scrolling) */}
+      <aside
+        className={`hidden h-full shrink-0 transition-all duration-200 lg:block ${
+          collapsed ? 'w-20' : 'w-64'
+        }`}
+      >
+        {renderSidebar(collapsed)}
+      </aside>
 
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
+      {/* Mobile Sidebar Drawer */}
+      {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
             className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"
-            onClick={() => setSidebarOpen(false)}
+            onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-50 w-64 shrink-0">{sidebarContent}</aside>
+          <aside className="relative z-50 h-full w-64 shrink-0">
+            {renderSidebar(false, true)}
+          </aside>
         </div>
       )}
 
-      {/* Right Column: Top Header + Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+      {/* Right Column: Fixed Header + Independently Scrollable Main Content */}
+      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setSidebarOpen(true)}
+              onClick={() => setMobileOpen(true)}
               aria-label="Open sidebar"
               className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
             >
@@ -148,7 +204,7 @@ export function MainLayout() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           <Outlet />
         </main>
       </div>
