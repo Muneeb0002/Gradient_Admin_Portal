@@ -8,16 +8,27 @@ export interface AdminUser {
   createdAt?: string;
 }
 
+export interface AdminListResponse{
+    success: string;
+    total: number;
+    data: AdminUser[] 
+}
+
 export interface StudentUser {
   id?: string;
   _id?: string;
   firstName?: string;
   lastName?: string;
-  name?: string;
-  username?: string;
   email: string;
   createdAt?: string;
 }
+
+export interface StudentListResponse{
+    success: string;
+    total: number;
+    data: StudentUser[] 
+}
+
 
 export interface ChatHistoryItem {
   id?: string;
@@ -30,11 +41,25 @@ export interface ChatHistoryItem {
   createdAt: string;
 }
 
+export interface ChatListResponse{
+    success: string;
+    total: number;
+    data: ChatHistoryItem[]
+}
+
 export interface CreateAdminPayload {
   firstName: string;
   lastName: string;
   email: string;
   password: string;
+  createdBy: string;
+  createdByPass: string;
+}
+
+export interface DeleteAdminPayload {
+  createdBy: string;
+  createdByPass: string;
+  email: string;
 }
 
 export interface BroadcastPayload {
@@ -56,8 +81,15 @@ export interface LoginPayload {
 }
 
 export interface LoginResponse {
-  token: string;
+  success?: boolean | string;
+  token?: string;
+  message?: string;
   admin?: {
+    email: string;
+    firstName?: string;
+    lastName?: string;
+  };
+  user?: {
     email: string;
     firstName?: string;
     lastName?: string;

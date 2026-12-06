@@ -4,16 +4,24 @@ export const TOKEN_KEY = 'admin_jwt_token';
 export const ADMIN_EMAIL_KEY = 'admin_email';
 
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000',
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+  // SSR crash se bachne ke liye check
+  if (typeof window !== 'undefined') {
+    const token =
+      localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
+    if (
+      token &&
+      token !== 'dev-bypass-token' &&
+      token !== 'session-authenticated'
+    ) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
   }
   return config;
 });
@@ -22,10 +30,17 @@ apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(ADMIN_EMAIL_KEY);
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login';
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(ADMIN_EMAIL_KEY);
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(ADMIN_EMAIL_KEY);
+        
+        // Loop se bachne ke liye strict check aur query parameter lagana behtar hai
+        const currentPath = window.location.pathname;
+        if (currentPath !== '/login' && currentPath !== '/auth/login') {
+          window.location.href = '/login?expired=true';
+        }
       }
     }
     return Promise.reject(error);
