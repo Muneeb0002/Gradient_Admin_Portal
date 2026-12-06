@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { Bell, Send } from 'lucide-react';
+import { isAxiosError } from 'axios';
+import { Bell, Loader2, Send } from 'lucide-react';
 import { toast } from 'sonner';
+import { useBroadcastNotification } from '../hooks/useAdminMutations';
 import type { BroadcastResponse } from '../types';
 
 export function BroadcastPage() {
@@ -8,6 +10,8 @@ export function BroadcastPage() {
   const [body, setBody] = useState('');
   const [dataJson, setDataJson] = useState('{\n  "screen": "home"\n}');
   const [report, setReport] = useState<BroadcastResponse | null>(null);
+
+  const broadcastMutation = useBroadcastNotification();
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -17,6 +21,7 @@ export function BroadcastPage() {
       return;
     }
 
+    let parsedData: Record<string, string> | undefined;
     if (dataJson.trim()) {
       try {
         const parsed = JSON.parse(dataJson);
@@ -28,21 +33,34 @@ export function BroadcastPage() {
           toast.error('Optional Data must be a valid JSON object');
           return;
         }
+        parsedData = parsed as Record<string, string>;
       } catch {
         toast.error('Invalid JSON format in Optional Data');
         return;
       }
     }
 
-    const simulatedReport: BroadcastResponse = {
-      savedCount: 142,
-      successCount: 138,
-      failureCount: 4,
-      message: 'Simulated broadcast completed (UI Preview Mode)',
-    };
-
-    setReport(simulatedReport);
-    toast.success('Broadcast preview sent');
+    broadcastMutation.mutate(
+      {
+        title: title.trim(),
+        body: body.trim(),
+        ...(parsedData ? { data: parsedData } : {}),
+      },
+      {
+        onSuccess: (res) => {
+          setReport(res);
+          toast.success(res.message || 'Broadcast notification sent');
+        },
+        onError: (err) => {
+          const message = isAxiosError<{ message?: string }>(err)
+            ? err.response?.data?.message || err.message
+            : err instanceof Error
+              ? err.message
+              : 'Failed to send broadcast';
+          toast.error(message);
+        },
+      }
+    );
   };
 
   return (
@@ -123,10 +141,17 @@ export function BroadcastPage() {
           <div className="flex justify-end pt-1">
             <button
               type="submit"
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0d9488] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e]"
+              disabled={broadcastMutation.isPending}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0d9488] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <Send className="h-3.5 w-3.5" />
-              <span>Send Broadcast</span>
+              {broadcastMutation.isPending ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Send className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {broadcastMutation.isPending ? 'Sending...' : 'Send Broadcast'}
+              </span>
             </button>
           </div>
         </form>

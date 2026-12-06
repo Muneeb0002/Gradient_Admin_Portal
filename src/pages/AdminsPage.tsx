@@ -1,10 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
+import { isAxiosError } from 'axios';
+import { Eye, EyeOff, Loader2, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ADMIN_EMAIL_KEY } from '../api/client';
 import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal';
+import { LogoLoader } from '../components/common/LogoLoader';
 import { Modal } from '../components/common/Modal';
-import { mockAdmins } from '../data/mockData';
 import type { AdminUser } from '../types';
+import { useCreateAdmin, useDeleteAdmin } from '../hooks/useAdminMutations';
+import { useFetchAdminList } from '../hooks/useFetchList';
 
 function formatDate(iso?: string) {
   if (!iso) return '—';
@@ -15,8 +19,10 @@ function formatDate(iso?: string) {
   });
 }
 
+
+
+
 export function AdminsPage() {
-  const [admins, setAdmins] = useState<AdminUser[]>(mockAdmins);
   const [createOpen, setCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
 
@@ -25,6 +31,21 @@ export function AdminsPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [createdBy, setCreatedBy] = useState(
+    () => localStorage.getItem(ADMIN_EMAIL_KEY) ?? ''
+  );
+  const [createdByPass, setCreatedByPass] = useState('');
+  const [showCreatedByPass, setShowCreatedByPass] = useState(false);
+
+  const [deleteCreatedBy, setDeleteCreatedBy] = useState(
+    () => localStorage.getItem(ADMIN_EMAIL_KEY) ?? ''
+  );
+  const [deleteCreatedByPass, setDeleteCreatedByPass] = useState('');
+  const [showDeleteCreatedByPass, setShowDeleteCreatedByPass] = useState(false);
+
+  const { data, isLoading, isError, error } = useFetchAdminList();
+  const createAdminMutation = useCreateAdmin();
+  const deleteAdminMutation = useDeleteAdmin();
 
   const resetForm = () => {
     setFirstName('');
@@ -32,16 +53,38 @@ export function AdminsPage() {
     setEmail('');
     setPassword('');
     setShowPassword(false);
+    setCreatedBy(localStorage.getItem(ADMIN_EMAIL_KEY) ?? '');
+    setCreatedByPass('');
+    setShowCreatedByPass(false);
+  };
+
+  const getErrorMessage = (err: unknown, fallback: string) => {
+    if (isAxiosError<{ message?: string; error?: string }>(err)) {
+      return (
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        err.message ||
+        fallback
+      );
+    }
+    return err instanceof Error ? err.message : fallback;
   };
 
   const handleCreateAdmin = (e: FormEvent) => {
     e.preventDefault();
-    if (!firstName.trim() || !lastName.trim() || !email.trim() || !password) {
+    if (
+      !firstName.trim() ||
+      !lastName.trim() ||
+      !email.trim() ||
+      !password ||
+      !createdBy.trim() ||
+      !createdByPass
+    ) {
       toast.error('Please fill in all fields');
       return;
     }
 
-    const exists = admins.some(
+    const exists = (data?.data ?? []).some(
       (a) => a.email.toLowerCase() === email.trim().toLowerCase()
     );
     if (exists) {
@@ -49,26 +92,71 @@ export function AdminsPage() {
       return;
     }
 
-    const newAdmin: AdminUser = {
-      id: `adm-${Date.now()}`,
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-      email: email.trim(),
-      createdAt: new Date().toISOString(),
-    };
+    createAdminMutation.mutate(
+      {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: email.trim(),
+        password,
+        createdBy: createdBy.trim(),
+        createdByPass,
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Admin ${firstName.trim()} created`);
+          resetForm();
+          setCreateOpen(false);
+        },
+        onError: (err) => {
+          toast.error(getErrorMessage(err, 'Failed to create administrator'));
+        },
+      }
+    );
+  };
 
-    setAdmins((prev) => [newAdmin, ...prev]);
-    toast.success(`Admin ${newAdmin.firstName} created`);
-    resetForm();
-    setCreateOpen(false);
+  const closeDeleteModal = () => {
+    setDeleteTarget(null);
+    setDeleteCreatedBy(localStorage.getItem(ADMIN_EMAIL_KEY) ?? '');
+    setDeleteCreatedByPass('');
+    setShowDeleteCreatedByPass(false);
   };
 
   const handleConfirmDelete = () => {
     if (!deleteTarget) return;
-    setAdmins((prev) => prev.filter((a) => a.email !== deleteTarget.email));
-    toast.success(`Admin ${deleteTarget.email} deleted`);
-    setDeleteTarget(null);
+    if (!deleteCreatedBy.trim() || !deleteCreatedByPass) {
+      toast.error('Super Admin email and password are required');
+      return;
+    }
+
+    deleteAdminMutation.mutate(
+      {
+        createdBy: deleteCreatedBy.trim(),
+        createdByPass: deleteCreatedByPass,
+        email: deleteTarget.email,
+      },
+      {
+        onSuccess: () => {
+          toast.success(`Admin ${deleteTarget.email} deleted`);
+          closeDeleteModal();
+        },
+        onError: (err) => {
+          toast.error(getErrorMessage(err, 'Failed to delete administrator'));
+        },
+      }
+    );
   };
+
+  if (isLoading) {
+    return <LogoLoader />;
+  }
+
+  if (isError) {
+    return (
+      <div className="mx-auto max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-5 py-6 text-sm text-rose-700">
+        {error?.message || 'Failed to load administrators.'}
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
@@ -76,7 +164,7 @@ export function AdminsPage() {
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Administrators ({admins.length})
+            Administrators ({data?.total})
           </h2>
           <p className="text-xs text-slate-500">
             Create new administrator accounts or revoke access.
@@ -99,14 +187,14 @@ export function AdminsPage() {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
               <tr>
-                <th className="px-5 py-3">Name</th>
-                <th className="px-5 py-3">Email</th>
-                <th className="px-5 py-3">Created</th>
+                <th className="px-5 py-3">data</th>
+                <th className="px-5 py-3">email</th>
+                <th className="px-5 py-3">createdAt</th>
                 <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {admins.length === 0 ? (
+              {!data?.data?.length ? (
                 <tr>
                   <td
                     colSpan={4}
@@ -116,7 +204,7 @@ export function AdminsPage() {
                   </td>
                 </tr>
               ) : (
-                admins.map((admin) => {
+                data?.data.map((admin) => {
                   const fullName =
                     [admin.firstName, admin.lastName]
                       .filter(Boolean)
@@ -250,22 +338,80 @@ export function AdminsPage() {
             </div>
           </div>
 
+            <div className="grid gap-4 border-t border-slate-100 pt-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="createdBy"
+                  className="mb-1.5 block text-xs font-medium text-slate-700"
+                >
+                  Super Admin Email
+                </label>
+                <input
+                  id="createdBy"
+                  type="email"
+                  value={createdBy}
+                  onChange={(e) => setCreatedBy(e.target.value)}
+                  placeholder="superadmin@example.com"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="createdByPass"
+                  className="mb-1.5 block text-xs font-medium text-slate-700"
+                >
+                  Super Admin Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="createdByPass"
+                    type={showCreatedByPass ? 'text' : 'password'}
+                    value={createdByPass}
+                    onChange={(e) => setCreatedByPass(e.target.value)}
+                    placeholder="Your password"
+                    className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCreatedByPass((prev) => !prev)}
+                    aria-label={
+                      showCreatedByPass ? 'Hide password' : 'Show password'
+                    }
+                    className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
+                  >
+                    {showCreatedByPass ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+
           <div className="flex items-center justify-end gap-2 pt-2">
             <button
               type="button"
+              disabled={createAdminMutation.isPending}
               onClick={() => {
                 resetForm();
                 setCreateOpen(false);
               }}
-              className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="cursor-pointer rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="cursor-pointer rounded-lg bg-[#0d9488] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e]"
+              disabled={createAdminMutation.isPending}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0d9488] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Create Admin
+              {createAdminMutation.isPending && (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              )}
+              <span>
+                {createAdminMutation.isPending ? 'Creating...' : 'Create Admin'}
+              </span>
             </button>
           </div>
         </form>
@@ -274,11 +420,63 @@ export function AdminsPage() {
       {/* Delete Confirmation Modal */}
       <ConfirmDeleteModal
         open={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
+        onClose={closeDeleteModal}
         onConfirm={handleConfirmDelete}
         title="Delete administrator"
         targetLabel={deleteTarget?.email ?? ''}
-      />
+        isLoading={deleteAdminMutation.isPending}
+      >
+        <div className="space-y-3">
+          <div>
+            <label
+              htmlFor="deleteCreatedBy"
+              className="mb-1 block text-xs font-medium text-slate-700"
+            >
+              Super Admin Email
+            </label>
+            <input
+              id="deleteCreatedBy"
+              type="email"
+              value={deleteCreatedBy}
+              onChange={(e) => setDeleteCreatedBy(e.target.value)}
+              placeholder="superadmin@example.com"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label
+              htmlFor="deleteCreatedByPass"
+              className="mb-1 block text-xs font-medium text-slate-700"
+            >
+              Super Admin Password
+            </label>
+            <div className="relative">
+              <input
+                id="deleteCreatedByPass"
+                type={showDeleteCreatedByPass ? 'text' : 'password'}
+                value={deleteCreatedByPass}
+                onChange={(e) => setDeleteCreatedByPass(e.target.value)}
+                placeholder="Your password"
+                className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowDeleteCreatedByPass((prev) => !prev)}
+                aria-label={
+                  showDeleteCreatedByPass ? 'Hide password' : 'Show password'
+                }
+                className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
+              >
+                {showDeleteCreatedByPass ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </ConfirmDeleteModal>
     </div>
   );
 }
