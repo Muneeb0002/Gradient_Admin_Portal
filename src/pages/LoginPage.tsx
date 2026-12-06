@@ -1,19 +1,21 @@
 import { useState, type FormEvent } from 'react';
+import { isAxiosError } from 'axios';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import logoImg from '../assets/logo.jpg';
 import { useAuth } from '../context/AuthContext';
+import { useLogin } from '../hooks/useAdminMutations';
 
 export function LoginPage() {
   const { isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
+  const loginMutation = useLogin();
 
-  const [email, setEmail] = useState('superadmin@gradiant.app');
-  const [password, setPassword] = useState('••••••••');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
 
   if (isAuthenticated) {
     return <Navigate to="/dashboard" replace />;
@@ -21,19 +23,40 @@ export function LoginPage() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) {
-      toast.error('Please enter your email address');
+    if (!email.trim() || !password) {
+      toast.error('Please enter both email and password');
       return;
     }
 
-    setSubmitting(true);
-    window.setTimeout(() => {
-      // Login bypassed (no API call) for UI development
-      login('dev-bypass-token', email.trim());
-      toast.success('Signed in');
-      setSubmitting(false);
-      navigate('/dashboard', { replace: true });
-    }, 400);
+    loginMutation.mutate(
+      { email: email.trim(), password },
+      {
+        onSuccess: (res) => {
+          if (res?.success === false) {
+            toast.error(res.message || 'Invalid email or password');
+            return;
+          }
+          const authToken = res?.token || 'session-authenticated';
+          const userEmail =
+            res?.admin?.email || res?.user?.email || email.trim();
+          login(authToken, userEmail, rememberMe);
+          toast.success(res?.message || 'Signed in successfully');
+          navigate('/dashboard', { replace: true });
+        },
+        onError: (err) => {
+          const message = isAxiosError<{ message?: string; error?: string }>(
+            err
+          )
+            ? err.response?.data?.message ||
+              err.response?.data?.error ||
+              err.message
+            : err instanceof Error
+              ? err.message
+              : 'Invalid email or password';
+          toast.error(message);
+        },
+      }
+    );
   };
 
   return (
@@ -167,10 +190,10 @@ export function LoginPage() {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={loginMutation.isPending}
               className="mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#0d9488] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#0f766e] focus:ring-2 focus:ring-[#0d9488]/30 focus:outline-none disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {submitting ? (
+              {loginMutation.isPending ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Signing in...</span>
