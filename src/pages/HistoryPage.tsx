@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Eye, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, Search } from 'lucide-react';
+import { LogoLoader } from '../components/common/LogoLoader';
 import { Modal } from '../components/common/Modal';
-import { mockHistory } from '../data/mockData';
 import type { ChatHistoryItem } from '../types';
+import { useFetchHistoryList } from '../hooks/useFetchList';
+
+const PAGE_SIZE = 10;
 
 function formatDateTime(iso?: string) {
   if (!iso) return '—';
@@ -18,24 +21,49 @@ function formatDateTime(iso?: string) {
 export function HistoryPage() {
   const [search, setSearch] = useState('');
   const [modeFilter, setModeFilter] = useState<'all' | 'chat' | 'quiz'>('all');
+  const [currentPage, setCurrentPage] = useState(1);
   const [selectedChat, setSelectedChat] = useState<ChatHistoryItem | null>(
     null
   );
 
+  const { data, isLoading, isError, error } = useFetchHistoryList();
+
   const filteredHistory = useMemo(() => {
+    const list = data?.data ?? [];
     const q = search.trim().toLowerCase();
-    return mockHistory.filter((item) => {
+    return list.filter((item) => {
       const matchesMode =
-        modeFilter === 'all' || item.mode.toLowerCase() === modeFilter;
+        modeFilter === 'all' ||
+        (item.mode ?? '').toLowerCase() === modeFilter;
       if (!matchesMode) return false;
       if (!q) return true;
       return (
-        item.username.toLowerCase().includes(q) ||
-        item.query.toLowerCase().includes(q) ||
-        item.answer.toLowerCase().includes(q)
+        (item.username ?? '').toLowerCase().includes(q) ||
+        (item.query ?? '').toLowerCase().includes(q) ||
+        (item.answer ?? '').toLowerCase().includes(q)
       );
     });
-  }, [search, modeFilter]);
+  }, [data?.data, search, modeFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredHistory.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+
+  const paginatedHistory = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredHistory.slice(start, start + PAGE_SIZE);
+  }, [filteredHistory, safePage]);
+
+  if (isLoading) {
+    return <LogoLoader />;
+  }
+
+  if (isError) {
+    return (
+      <div className="mx-auto max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-5 py-6 text-sm text-rose-700">
+        {error?.message || 'Failed to load AI chat history.'}
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
@@ -56,7 +84,10 @@ export function HistoryPage() {
               <button
                 key={mode}
                 type="button"
-                onClick={() => setModeFilter(mode)}
+                onClick={() => {
+                  setModeFilter(mode);
+                  setCurrentPage(1);
+                }}
                 className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium capitalize transition ${
                   modeFilter === mode
                     ? 'bg-[#162032] text-white'
@@ -73,7 +104,10 @@ export function HistoryPage() {
             <input
               type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Search logs..."
               className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
             />
@@ -106,9 +140,9 @@ export function HistoryPage() {
                   </td>
                 </tr>
               ) : (
-                filteredHistory.map((item) => (
+                paginatedHistory.map((item) => (
                   <tr
-                    key={item.id ?? item.createdAt}
+                    key={item._id ?? item.id ?? item.createdAt}
                     className="transition hover:bg-slate-50/60"
                   >
                     <td className="px-5 py-3 font-medium text-slate-900">
@@ -144,6 +178,55 @@ export function HistoryPage() {
             </tbody>
           </table>
         </div>
+
+        {/* Pagination */}
+        {filteredHistory.length > 0 && (
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 sm:flex-row">
+            <p className="text-xs text-slate-500">
+              Showing{' '}
+              <span className="font-medium text-slate-700">
+                {(safePage - 1) * PAGE_SIZE + 1}
+              </span>
+              –
+              <span className="font-medium text-slate-700">
+                {Math.min(safePage * PAGE_SIZE, filteredHistory.length)}
+              </span>{' '}
+              of{' '}
+              <span className="font-medium text-slate-700">
+                {filteredHistory.length}
+              </span>{' '}
+              logs
+            </p>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={safePage === 1}
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+                <span>Prev</span>
+              </button>
+
+              <span className="px-2 text-xs font-medium text-slate-600 tabular-nums">
+                Page {safePage} of {totalPages}
+              </span>
+
+              <button
+                type="button"
+                disabled={safePage === totalPages}
+                onClick={() =>
+                  setCurrentPage((p) => Math.min(totalPages, p + 1))
+                }
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <span>Next</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* View Full Chat Modal */}

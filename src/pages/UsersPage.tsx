@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react';
 import { Search, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal';
+import { LogoLoader } from '../components/common/LogoLoader';
 import { mockUsers } from '../data/mockData';
 import type { StudentUser } from '../types';
+import { useFetchUsersList } from '../hooks/useFetchList';
 
 function formatDate(iso?: string) {
   if (!iso) return '—';
@@ -18,19 +20,23 @@ export function UsersPage() {
   const [users, setUsers] = useState<StudentUser[]>(mockUsers);
   const [search, setSearch] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<StudentUser | null>(null);
+  
+  const { data, isLoading, isError, error } = useFetchUsersList();
 
   const filteredUsers = useMemo(() => {
+    const list = data?.data ?? [];
     const q = search.trim().toLowerCase();
-    if (!q) return users;
-    return users.filter((u) => {
+    if (!q) return list;
+    return list.filter((u) => {
       const fullName = `${u.firstName ?? ''} ${u.lastName ?? ''}`.toLowerCase();
       return (
         fullName.includes(q) ||
-        (u.username ?? '').toLowerCase().includes(q) ||
+        (u.firstName ?? '').toLowerCase().includes(q) ||
+        (u.lastName ?? '').toLowerCase().includes(q) ||
         u.email.toLowerCase().includes(q)
       );
     });
-  }, [users, search]);
+  }, [data?.data, search]);
 
   const handleConfirmDelete = () => {
     if (!deleteTarget) return;
@@ -39,13 +45,25 @@ export function UsersPage() {
     setDeleteTarget(null);
   };
 
+  if (isLoading) {
+    return <LogoLoader />;
+  }
+
+  if (isError) {
+    return (
+      <div className="mx-auto max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-5 py-6 text-sm text-rose-700">
+        {error?.message || 'Failed to load students.'}
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-7xl space-y-5">
       {/* Header Row with Search */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
-            Students ({filteredUsers.length})
+            Students ({data?.total})
           </h2>
           <p className="text-xs text-slate-500">
             Search registered students by name, username, or email.
@@ -84,7 +102,9 @@ export function UsersPage() {
                     colSpan={5}
                     className="px-5 py-10 text-center text-sm text-slate-500"
                   >
-                    No students match &quot;{search}&quot;.
+                    {search.trim()
+                      ? `No students match "${search}".`
+                      : 'No students found.'}
                   </td>
                 </tr>
               ) : (
@@ -93,7 +113,7 @@ export function UsersPage() {
                     [user.firstName, user.lastName]
                       .filter(Boolean)
                       .join(' ') ||
-                    user.name ||
+                    user.firstName ||
                     '—';
                   return (
                     <tr
@@ -104,7 +124,7 @@ export function UsersPage() {
                         {fullName}
                       </td>
                       <td className="px-5 py-3 text-slate-600">
-                        {user.username ? `@${user.username}` : '—'}
+                        {user.firstName ? `@${user.lastName}` : '—'}
                       </td>
                       <td className="px-5 py-3 text-slate-600">
                         {user.email}

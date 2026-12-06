@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -16,13 +17,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { LogoLoader } from '../components/common/LogoLoader';
 import { StatCard } from '../components/common/StatCard';
 import {
-  mockAdmins,
-  mockHistory,
-  mockUsers,
-  mockWeeklyActivity,
-} from '../data/mockData';
+  useFetchAdminList,
+  useFetchHistoryList,
+  useFetchUsersList,
+} from '../hooks/useFetchList';
 
 function formatShortDate(iso?: string) {
   if (!iso) return '—';
@@ -33,8 +34,74 @@ function formatShortDate(iso?: string) {
 }
 
 export function DashboardPage() {
-  const recentUsers = mockUsers.slice(0, 5);
-  const recentQueries = mockHistory.slice(0, 5);
+  const {
+    data: adminsData,
+    isLoading: adminsLoading,
+    isError: adminsError,
+    error: adminsErr,
+  } = useFetchAdminList();
+  const {
+    data: usersData,
+    isLoading: usersLoading,
+    isError: usersError,
+    error: usersErr,
+  } = useFetchUsersList();
+  const {
+    data: historyData,
+    isLoading: historyLoading,
+    isError: historyError,
+    error: historyErr,
+  } = useFetchHistoryList();
+
+  const weeklyActivity = useMemo(() => {
+    const historyList = historyData?.data ?? [];
+    const days: { key: string; day: string; chats: number }[] = [];
+    const today = new Date();
+
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      const day = d.toLocaleDateString('en-US', { weekday: 'short' });
+      days.push({ key, day, chats: 0 });
+    }
+
+    const dayMap = new Map(days.map((d) => [d.key, d]));
+    for (const item of historyList) {
+      if (!item.createdAt) continue;
+      const key = new Date(item.createdAt).toISOString().slice(0, 10);
+      const bucket = dayMap.get(key);
+      if (bucket) {
+        bucket.chats += 1;
+      }
+    }
+
+    return days.map(({ day, chats }) => ({ day, chats }));
+  }, [historyData?.data]);
+
+  if (adminsLoading || usersLoading || historyLoading) {
+    return <LogoLoader />;
+  }
+
+  if (adminsError || usersError || historyError) {
+    const message =
+      adminsErr?.message ||
+      usersErr?.message ||
+      historyErr?.message ||
+      'Failed to load dashboard data.';
+    return (
+      <div className="mx-auto max-w-7xl rounded-xl border border-rose-200 bg-rose-50 px-5 py-6 text-sm text-rose-700">
+        {message}
+      </div>
+    );
+  }
+
+  const totalAdmins = adminsData?.total ?? adminsData?.data?.length ?? 0;
+  const totalUsers = usersData?.total ?? usersData?.data?.length ?? 0;
+  const totalHistory = historyData?.total ?? historyData?.data?.length ?? 0;
+
+  const recentUsers = (usersData?.data ?? []).slice(0, 5);
+  const recentQueries = (historyData?.data ?? []).slice(0, 5);
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -69,19 +136,19 @@ export function DashboardPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           label="Total Admins"
-          value={mockAdmins.length}
+          value={totalAdmins}
           subtitle="Active accounts"
           icon={UserCog}
         />
         <StatCard
           label="Total Students"
-          value={mockUsers.length}
+          value={totalUsers}
           subtitle="Registered users"
           icon={Users}
         />
         <StatCard
           label="AI Chat Logs"
-          value={mockHistory.length}
+          value={totalHistory}
           subtitle="Chat & quiz queries"
           icon={MessageSquareText}
         />
@@ -104,7 +171,7 @@ export function DashboardPage() {
         <div className="h-60 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
-              data={mockWeeklyActivity}
+              data={weeklyActivity}
               margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
             >
               <defs>
@@ -177,22 +244,33 @@ export function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {recentUsers.map((user) => (
-                  <tr
-                    key={user.id ?? user.email}
-                    className="transition hover:bg-slate-50/60"
-                  >
-                    <td className="px-5 py-3 font-medium text-slate-900">
-                      {[user.firstName, user.lastName]
-                        .filter(Boolean)
-                        .join(' ') || user.username}
-                    </td>
-                    <td className="px-5 py-3 text-slate-600">{user.email}</td>
-                    <td className="px-5 py-3 text-right text-xs text-slate-500 tabular-nums">
-                      {formatShortDate(user.createdAt)}
+                {recentUsers.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={3}
+                      className="px-5 py-8 text-center text-sm text-slate-500"
+                    >
+                      No students found.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  recentUsers.map((user) => (
+                    <tr
+                      key={user._id ?? user.id ?? user.email}
+                      className="transition hover:bg-slate-50/60"
+                    >
+                      <td className="px-5 py-3 font-medium text-slate-900">
+                        {[user.firstName, user.lastName]
+                          .filter(Boolean)
+                          .join(' ') || user.email}
+                      </td>
+                      <td className="px-5 py-3 text-slate-600">{user.email}</td>
+                      <td className="px-5 py-3 text-right text-xs text-slate-500 tabular-nums">
+                        {formatShortDate(user.createdAt)}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
@@ -222,24 +300,35 @@ export function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {recentQueries.map((item) => (
-                  <tr
-                    key={item.id ?? item.createdAt}
-                    className="transition hover:bg-slate-50/60"
-                  >
-                    <td className="px-5 py-3 font-medium text-slate-900">
-                      @{item.username}
-                    </td>
-                    <td className="px-5 py-3">
-                      <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700 capitalize">
-                        {item.mode}
-                      </span>
-                    </td>
-                    <td className="max-w-xs truncate px-5 py-3 text-slate-600">
-                      {item.query}
+                {recentQueries.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={3}
+                      className="px-5 py-8 text-center text-sm text-slate-500"
+                    >
+                      No AI queries found.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  recentQueries.map((item) => (
+                    <tr
+                      key={item._id ?? item.id ?? item.createdAt}
+                      className="transition hover:bg-slate-50/60"
+                    >
+                      <td className="px-5 py-3 font-medium text-slate-900">
+                        @{item.username}
+                      </td>
+                      <td className="px-5 py-3">
+                        <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700 capitalize">
+                          {item.mode}
+                        </span>
+                      </td>
+                      <td className="max-w-xs truncate px-5 py-3 text-slate-600">
+                        {item.query}
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
