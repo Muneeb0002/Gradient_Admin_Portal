@@ -3,6 +3,9 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
+  ClipboardList,
+  FileUp,
+  LifeBuoy,
   LayoutDashboard,
   LogOut,
   Megaphone,
@@ -15,6 +18,9 @@ import { useAuth } from '../../context/AuthContext';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard },
+  { to: '/quizzes', label: 'Quizzes', shortLabel: 'Quizzes', icon: ClipboardList },
+  { to: '/papers', label: 'Past Papers', shortLabel: 'Papers', icon: FileUp },
+  { to: '/issues', label: 'Issues', shortLabel: 'Issues', icon: LifeBuoy },
   { to: '/admins', label: 'Admins', shortLabel: 'Admins', icon: UserCog },
   { to: '/users', label: 'Users', shortLabel: 'Users', icon: Users },
   { to: '/history', label: 'AI History', shortLabel: 'History', icon: MessageSquareText },
@@ -23,6 +29,9 @@ const NAV_ITEMS = [
 
 const PAGE_TITLES: Record<string, string> = {
   '/dashboard': 'Dashboard',
+  '/quizzes': 'Quiz Management',
+  '/papers': 'Past Papers',
+  '/issues': 'Issue Management',
   '/admins': 'Administrators',
   '/users': 'Students',
   '/history': 'AI Chat Logs',
@@ -43,7 +52,7 @@ export function MainLayout() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900">
+    <div className="fixed inset-0 flex h-dvh min-h-0 w-full overflow-hidden bg-slate-50 text-slate-900">
       {/* Desktop Fixed Sidebar (Hidden on Mobile & Tablet < lg) */}
       <aside
         className={`relative hidden h-full shrink-0 border-r border-slate-800/60 bg-[#162032] transition-all duration-200 lg:block ${
@@ -162,7 +171,7 @@ export function MainLayout() {
       </aside>
 
       {/* Right Column: Fixed Header + Independently Scrollable Main Content */}
-      <div className="flex h-full min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
             <img
@@ -198,7 +207,7 @@ export function MainLayout() {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:pb-6">
+        <main className="scrollbar-hidden min-h-0 flex-1 overflow-y-auto p-4 pb-24 sm:p-6 sm:pb-24 lg:pb-6">
           <Outlet />
         </main>
       </div>
@@ -208,13 +217,13 @@ export function MainLayout() {
         aria-label="Mobile navigation"
         className="fixed right-0 bottom-0 left-0 z-30 border-t border-white/10 bg-[#162032] px-1 py-1.5 lg:hidden"
       >
-        <div className="mx-auto grid max-w-xl grid-cols-5 gap-1">
+        <div className="mx-auto grid max-w-2xl grid-cols-8 gap-1">
           {NAV_ITEMS.map(({ to, shortLabel, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-[11px] font-medium transition ${
+                `flex flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-[10px] font-medium transition sm:px-1 sm:text-[11px] ${
                   isActive
                     ? 'bg-white/10 text-white'
                     : 'text-slate-400 hover:text-slate-200'

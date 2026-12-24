@@ -2,6 +2,7 @@ import axios from 'axios';
 
 export const TOKEN_KEY = 'admin_jwt_token';
 export const ADMIN_EMAIL_KEY = 'admin_email';
+export const ADMIN_USER_KEY = 'admin_user';
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000',
@@ -33,8 +34,10 @@ apiClient.interceptors.response.use(
       if (typeof window !== 'undefined') {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(ADMIN_EMAIL_KEY);
+        localStorage.removeItem(ADMIN_USER_KEY);
         sessionStorage.removeItem(TOKEN_KEY);
         sessionStorage.removeItem(ADMIN_EMAIL_KEY);
+        sessionStorage.removeItem(ADMIN_USER_KEY);
         
         // Loop se bachne ke liye strict check aur query parameter lagana behtar hai
         const currentPath = window.location.pathname;

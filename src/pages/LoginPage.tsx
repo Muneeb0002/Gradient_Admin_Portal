@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import logoImg from '../assets/logo.jpg';
@@ -10,6 +10,8 @@ import { useLogin } from '../hooks/useAdminMutations';
 export function LoginPage() {
   const { isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isSessionExpired = searchParams.get('expired') === 'true';
   const loginMutation = useLogin();
 
   const [email, setEmail] = useState('');
@@ -39,7 +41,12 @@ export function LoginPage() {
           const authToken = res?.token || 'session-authenticated';
           const userEmail =
             res?.admin?.email || res?.user?.email || email.trim();
-          login(authToken, userEmail, rememberMe);
+          const adminUser =
+            res?.user ??
+            (res?.admin
+              ? { ...res.admin, role: res.admin.role ?? res.role }
+              : undefined);
+          login(authToken, userEmail, rememberMe, adminUser);
           toast.success(res?.message || 'Signed in successfully');
           navigate('/dashboard', { replace: true });
         },
@@ -124,6 +131,15 @@ export function LoginPage() {
               Enter your administrator email and password.
             </p>
           </div>
+
+          {isSessionExpired && (
+            <div
+              role="status"
+              className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-800"
+            >
+              Your session expired. Please sign in again.
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>

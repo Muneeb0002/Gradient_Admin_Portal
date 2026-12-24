@@ -6,7 +6,10 @@ import { AdminsPage } from './pages/AdminsPage';
 import { BroadcastPage } from './pages/BroadcastPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { HistoryPage } from './pages/HistoryPage';
+import { IssuesPage } from './pages/IssuesPage';
 import { LoginPage } from './pages/LoginPage';
+import { PastPapersPage } from './pages/PastPapersPage';
+import { QuizzesPage } from './pages/QuizzesPage';
 import { UsersPage } from './pages/UsersPage';
 
 export default function App() {
@@ -21,6 +24,9 @@ export default function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/admins" element={<AdminsPage />} />
             <Route path="/users" element={<UsersPage />} />
+            <Route path="/quizzes" element={<QuizzesPage />} />
+            <Route path="/papers" element={<PastPapersPage />} />
+            <Route path="/issues" element={<IssuesPage />} />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/broadcast" element={<BroadcastPage />} />
           </Route>

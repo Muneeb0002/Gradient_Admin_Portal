@@ -19,6 +19,7 @@ import {
 } from 'recharts';
 import { LogoLoader } from '../components/common/LogoLoader';
 import { StatCard } from '../components/common/StatCard';
+import { DashboardAnalyticsPreview } from '../components/dashboard/DashboardAnalyticsPreview';
 import {
   useFetchAdminList,
   useFetchHistoryList,
@@ -218,6 +219,8 @@ export function DashboardPage() {
         </div>
       </div>
 
+      <DashboardAnalyticsPreview />
+
       {/* Recent Tables */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Recent Students */}
@@ -235,12 +238,12 @@ export function DashboardPage() {
             </Link>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full table-fixed text-left text-sm">
               <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
                 <tr>
-                  <th className="px-5 py-2.5">Name</th>
-                  <th className="px-5 py-2.5">Email</th>
-                  <th className="px-5 py-2.5 text-right">Joined</th>
+                  <th className="w-[30%] px-5 py-2.5">Name</th>
+                  <th className="w-[50%] px-5 py-2.5">Email</th>
+                  <th className="w-[20%] px-5 py-2.5 text-right">Joined</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -259,12 +262,12 @@ export function DashboardPage() {
                       key={user._id ?? user.id ?? user.email}
                       className="transition hover:bg-slate-50/60"
                     >
-                      <td className="px-5 py-3 font-medium text-slate-900">
+                      <td className="truncate px-5 py-3 font-medium text-slate-900">
                         {[user.firstName, user.lastName]
                           .filter(Boolean)
                           .join(' ') || user.email}
                       </td>
-                      <td className="px-5 py-3 text-slate-600">{user.email}</td>
+                      <td className="truncate px-5 py-3 text-slate-600">{user.email}</td>
                       <td className="px-5 py-3 text-right text-xs text-slate-500 tabular-nums">
                         {formatShortDate(user.createdAt)}
                       </td>
@@ -291,12 +294,12 @@ export function DashboardPage() {
             </Link>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full table-fixed text-left text-sm">
               <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
                 <tr>
-                  <th className="px-5 py-2.5">User</th>
-                  <th className="px-5 py-2.5">Mode</th>
-                  <th className="px-5 py-2.5">Query</th>
+                  <th className="w-[35%] px-5 py-2.5">User</th>
+                  <th className="w-[20%] px-5 py-2.5">Mode</th>
+                  <th className="w-[45%] px-5 py-2.5">Query</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -315,15 +318,15 @@ export function DashboardPage() {
                       key={item._id ?? item.id ?? item.createdAt}
                       className="transition hover:bg-slate-50/60"
                     >
-                      <td className="px-5 py-3 font-medium text-slate-900">
+                      <td className="truncate px-5 py-3 font-medium text-slate-900">
                         @{item.username}
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="truncate px-5 py-3">
                         <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700 capitalize">
                           {item.mode}
                         </span>
                       </td>
-                      <td className="max-w-xs truncate px-5 py-3 text-slate-600">
+                      <td className="truncate px-5 py-3 text-slate-600">
                         {item.query}
                       </td>
                     </tr>
