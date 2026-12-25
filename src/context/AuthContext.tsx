@@ -30,7 +30,11 @@ function clearAuthStorage() {
 function readStoredToken(): string | null {
   const saved =
     localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
-  if (!saved || saved === 'dev-bypass-token') {
+  if (
+    !saved ||
+    saved === 'dev-bypass-token' ||
+    saved === 'session-authenticated'
+  ) {
     clearAuthStorage();
     return null;
   }

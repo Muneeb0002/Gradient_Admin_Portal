@@ -28,16 +28,16 @@ import {
 import { useUploadPastPaper } from '../hooks/usePapers';
 import type { UploadedPastPaper } from '../types';
 
-const COMMON_SUBJECTS = [
-  'Biology',
-  'Physics',
-  'Chemistry',
-  'Mathematics',
-  'Computer Science',
-  'English',
-  'Accounting',
+const SUBJECT_OPTIONS = [
+  'Geography',
+  'Maths',
+  'History',
   'Economics',
-];
+] as const;
+
+const YEAR_OPTIONS = Array.from({ length: 2026 - 1992 + 1 }, (_, i) =>
+  String(2026 - i)
+);
 
 const SESSION_PRESETS = ['May June', 'Oct Nov', 'Feb March'];
 
@@ -178,8 +178,9 @@ export function PastPapersPage() {
       return;
     }
 
-    if (!subject.trim()) {
-      toast.error('Subject is required.');
+    const trimmedSubject = subject.trim();
+    if (!trimmedSubject) {
+      toast.error('Please select a subject.');
       return;
     }
 
@@ -188,15 +189,32 @@ export function PastPapersPage() {
     if (
       !/^\d{4}$/.test(trimmedYear) ||
       !Number.isInteger(numericYear) ||
-      numericYear < 1900 ||
-      numericYear > 2100
+      numericYear < 1992 ||
+      numericYear > 2026
     ) {
-      toast.error('Please enter a valid 4-digit year (1900–2100).');
+      toast.error('Please select a valid year (1992–2026).');
       return;
     }
 
-    if (!session.trim()) {
+    const trimmedSession = session.trim();
+    if (!trimmedSession) {
       toast.error('Session is required.');
+      return;
+    }
+    if (trimmedSession.length > 80) {
+      toast.error('Session must be 80 characters or fewer.');
+      return;
+    }
+
+    const trimmedTitle = title.trim();
+    if (trimmedTitle.length > 160) {
+      toast.error('Title must be 160 characters or fewer.');
+      return;
+    }
+
+    const trimmedPaperCode = paperCode.trim();
+    if (trimmedPaperCode.length > 80) {
+      toast.error('Paper code must be 80 characters or fewer.');
       return;
     }
 
@@ -206,11 +224,11 @@ export function PastPapersPage() {
       {
         payload: {
           file,
-          subject: subject.trim(),
+          subject: trimmedSubject,
           year: trimmedYear,
-          session: session.trim(),
-          ...(title.trim() ? { title: title.trim() } : {}),
-          ...(paperCode.trim() ? { paperCode: paperCode.trim() } : {}),
+          session: trimmedSession,
+          ...(trimmedTitle ? { title: trimmedTitle } : {}),
+          ...(trimmedPaperCode ? { paperCode: trimmedPaperCode } : {}),
         },
         onUploadProgress: (percent) => {
           setUploadProgress(percent);
@@ -220,10 +238,7 @@ export function PastPapersPage() {
         onSuccess: (res) => {
           toast.success(res.message || 'Past paper uploaded successfully');
           setRecentUploads((prev) => [res.data, ...prev]);
-          clearSelectedFile();
-          setTitle('');
-          setPaperCode('');
-          setUploadProgress(0);
+          handleResetAll();
         },
         onError: (err) => {
           toast.error(
@@ -368,20 +383,21 @@ export function PastPapersPage() {
               >
                 Subject <span className="text-rose-500">*</span>
               </label>
-              <input
+              <select
                 id="paperSubject"
-                type="text"
-                list="past-paper-subjects"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                placeholder="e.g. Biology"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
-              />
-              <datalist id="past-paper-subjects">
-                {COMMON_SUBJECTS.map((item) => (
-                  <option key={item} value={item} />
+                className={`w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none ${
+                  subject ? 'text-slate-900' : 'text-slate-400'
+                }`}
+              >
+                <option value="">Select subject</option>
+                {SUBJECT_OPTIONS.map((item) => (
+                  <option key={item} value={item} className="text-slate-900">
+                    {item}
+                  </option>
                 ))}
-              </datalist>
+              </select>
             </div>
 
             <div>
@@ -391,17 +407,21 @@ export function PastPapersPage() {
               >
                 Year <span className="text-rose-500">*</span>
               </label>
-              <input
+              <select
                 id="paperYear"
-                type="number"
-                min={1900}
-                max={2100}
-                step={1}
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
-                placeholder="e.g. 2024"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
-              />
+                className={`w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none ${
+                  year ? 'text-slate-900' : 'text-slate-400'
+                }`}
+              >
+                <option value="">Select year</option>
+                {YEAR_OPTIONS.map((item) => (
+                  <option key={item} value={item} className="text-slate-900">
+                    {item}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
@@ -415,6 +435,7 @@ export function PastPapersPage() {
             <input
               id="paperSession"
               type="text"
+              maxLength={80}
               value={session}
               onChange={(e) => setSession(e.target.value)}
               placeholder="e.g. May June"
@@ -450,6 +471,7 @@ export function PastPapersPage() {
               <input
                 id="paperTitle"
                 type="text"
+                maxLength={160}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g. AS Level Paper 2"
@@ -467,6 +489,7 @@ export function PastPapersPage() {
               <input
                 id="paperCode"
                 type="text"
+                maxLength={80}
                 value={paperCode}
                 onChange={(e) => setPaperCode(e.target.value)}
                 placeholder="e.g. 9700/21"

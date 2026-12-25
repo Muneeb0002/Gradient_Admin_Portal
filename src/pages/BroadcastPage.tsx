@@ -160,35 +160,28 @@ export function BroadcastPage() {
         <div className="space-y-5 lg:col-span-2">
           <div className="rounded-xl border border-slate-200 bg-white p-5">
             <h3 className="mb-3 text-xs font-semibold tracking-wider text-slate-500 uppercase">
-              Device Preview
+              Notification Preview
             </h3>
 
-            <div className="rounded-xl bg-[#162032] p-4">
-              <div className="mb-3 flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
-                <span>9:41</span>
-                <span>5G</span>
-              </div>
-
-              <div className="rounded-lg bg-white p-3.5 shadow-xs">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#162032] text-[#2dd4bf]">
-                    <Bell className="h-4 w-4" />
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+              <div className="flex items-start gap-3">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#162032] text-[#2dd4bf]">
+                  <Bell className="h-4 w-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-slate-500 uppercase">
+                      Gradiant
+                    </span>
+                    <span className="text-[10px] text-slate-400">now</span>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-slate-500 uppercase">
-                        Gradiant
-                      </span>
-                      <span className="text-[10px] text-slate-400">now</span>
-                    </div>
-                    <p className="mt-0.5 truncate text-sm font-semibold text-slate-900">
-                      {title.trim() || 'Notification Title'}
-                    </p>
-                    <p className="mt-0.5 line-clamp-3 text-xs leading-relaxed text-slate-600">
-                      {body.trim() ||
-                        'Your notification message will appear here.'}
-                    </p>
-                  </div>
+                  <p className="mt-0.5 truncate text-sm font-semibold text-slate-900">
+                    {title.trim() || 'Notification Title'}
+                  </p>
+                  <p className="mt-0.5 line-clamp-3 text-xs leading-relaxed text-slate-600">
+                    {body.trim() ||
+                      'Your notification message will appear here.'}
+                  </p>
                 </div>
               </div>
             </div>

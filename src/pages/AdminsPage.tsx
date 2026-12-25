@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import { Eye, EyeOff, Loader2, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { ADMIN_EMAIL_KEY } from '../api/client';
 import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal';
+import { useAuth } from '../context/AuthContext';
 import { LogoLoader } from '../components/common/LogoLoader';
 import { Modal } from '../components/common/Modal';
 import type { AdminUser } from '../types';
@@ -23,6 +23,7 @@ function formatDate(iso?: string) {
 
 
 export function AdminsPage() {
+  const { adminEmail } = useAuth();
   const [createOpen, setCreateOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
 
@@ -31,14 +32,12 @@ export function AdminsPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [createdBy, setCreatedBy] = useState(
-    () => localStorage.getItem(ADMIN_EMAIL_KEY) ?? ''
-  );
+  const [createdBy, setCreatedBy] = useState(() => adminEmail ?? '');
   const [createdByPass, setCreatedByPass] = useState('');
   const [showCreatedByPass, setShowCreatedByPass] = useState(false);
 
   const [deleteCreatedBy, setDeleteCreatedBy] = useState(
-    () => localStorage.getItem(ADMIN_EMAIL_KEY) ?? ''
+    () => adminEmail ?? ''
   );
   const [deleteCreatedByPass, setDeleteCreatedByPass] = useState('');
   const [showDeleteCreatedByPass, setShowDeleteCreatedByPass] = useState(false);
@@ -53,7 +52,7 @@ export function AdminsPage() {
     setEmail('');
     setPassword('');
     setShowPassword(false);
-    setCreatedBy(localStorage.getItem(ADMIN_EMAIL_KEY) ?? '');
+    setCreatedBy(adminEmail ?? '');
     setCreatedByPass('');
     setShowCreatedByPass(false);
   };
@@ -116,7 +115,7 @@ export function AdminsPage() {
 
   const closeDeleteModal = () => {
     setDeleteTarget(null);
-    setDeleteCreatedBy(localStorage.getItem(ADMIN_EMAIL_KEY) ?? '');
+    setDeleteCreatedBy(adminEmail ?? '');
     setDeleteCreatedByPass('');
     setShowDeleteCreatedByPass(false);
   };
@@ -187,9 +186,9 @@ export function AdminsPage() {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
               <tr>
-                <th className="px-5 py-3">data</th>
-                <th className="px-5 py-3">email</th>
-                <th className="px-5 py-3">createdAt</th>
+                <th className="px-5 py-3">Name</th>
+                <th className="px-5 py-3">Email</th>
+                <th className="px-5 py-3">Created</th>
                 <th className="px-5 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -268,7 +267,7 @@ export function AdminsPage() {
                 type="text"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
-                placeholder="Ayesha"
+                placeholder="First name"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
               />
             </div>
@@ -284,7 +283,7 @@ export function AdminsPage() {
                 type="text"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
-                placeholder="Khan"
+                placeholder="Last name"
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
               />
             </div>
@@ -302,7 +301,7 @@ export function AdminsPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@gradiant.app"
+              placeholder="name@domain.com"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
             />
           </div>
@@ -320,7 +319,7 @@ export function AdminsPage() {
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
+                placeholder="Enter password"
                 className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
               />
               <button
@@ -338,56 +337,56 @@ export function AdminsPage() {
             </div>
           </div>
 
-            <div className="grid gap-4 border-t border-slate-100 pt-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="createdBy"
-                  className="mb-1.5 block text-xs font-medium text-slate-700"
-                >
-                  Super Admin Email
-                </label>
+          <div className="grid gap-4 border-t border-slate-100 pt-3 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="createdBy"
+                className="mb-1.5 block text-xs font-medium text-slate-700"
+              >
+                Super Admin Email
+              </label>
+              <input
+                id="createdBy"
+                type="email"
+                value={createdBy}
+                onChange={(e) => setCreatedBy(e.target.value)}
+                placeholder="your-email@domain.com"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="createdByPass"
+                className="mb-1.5 block text-xs font-medium text-slate-700"
+              >
+                Super Admin Password
+              </label>
+              <div className="relative">
                 <input
-                  id="createdBy"
-                  type="email"
-                  value={createdBy}
-                  onChange={(e) => setCreatedBy(e.target.value)}
-                  placeholder="superadmin@example.com"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+                  id="createdByPass"
+                  type={showCreatedByPass ? 'text' : 'password'}
+                  value={createdByPass}
+                  onChange={(e) => setCreatedByPass(e.target.value)}
+                  placeholder="Your password"
+                  className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
                 />
-              </div>
-              <div>
-                <label
-                  htmlFor="createdByPass"
-                  className="mb-1.5 block text-xs font-medium text-slate-700"
+                <button
+                  type="button"
+                  onClick={() => setShowCreatedByPass((prev) => !prev)}
+                  aria-label={
+                    showCreatedByPass ? 'Hide password' : 'Show password'
+                  }
+                  className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
                 >
-                  Super Admin Password
-                </label>
-                <div className="relative">
-                  <input
-                    id="createdByPass"
-                    type={showCreatedByPass ? 'text' : 'password'}
-                    value={createdByPass}
-                    onChange={(e) => setCreatedByPass(e.target.value)}
-                    placeholder="Your password"
-                    className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCreatedByPass((prev) => !prev)}
-                    aria-label={
-                      showCreatedByPass ? 'Hide password' : 'Show password'
-                    }
-                    className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
-                  >
-                    {showCreatedByPass ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
+                  {showCreatedByPass ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
               </div>
             </div>
+          </div>
 
           <div className="flex items-center justify-end gap-2 pt-2">
             <button
@@ -439,7 +438,7 @@ export function AdminsPage() {
               type="email"
               value={deleteCreatedBy}
               onChange={(e) => setDeleteCreatedBy(e.target.value)}
-              placeholder="superadmin@example.com"
+              placeholder="your-email@domain.com"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
             />
           </div>

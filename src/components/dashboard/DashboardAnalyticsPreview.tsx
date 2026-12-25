@@ -3,13 +3,8 @@ import { Eye, GraduationCap, Loader2, RefreshCw, Target, Users } from 'lucide-re
 import {
   Area,
   AreaChart,
-  Bar,
   CartesianGrid,
-  Cell,
-  ComposedChart,
   Legend,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -18,7 +13,6 @@ import {
 import { getApiErrorMessage, getDateRangeParams } from '../../api/normalize';
 import {
   useAnalyticsOverview,
-  useAnalyticsPassRate,
   useAnalyticsPerformance,
   useAnalyticsSubjects,
   useStudentPerformance,
@@ -29,8 +23,6 @@ import { Modal } from '../common/Modal';
 import { StatCard } from '../common/StatCard';
 
 type DatePreset = 'default' | '7' | '30' | '90' | 'custom';
-
-const BREAKDOWN_COLORS = ['#0d9488', '#fb7185', '#94a3b8'];
 
 function Metric({
   label,
@@ -137,9 +129,7 @@ export function DashboardAnalyticsPreview() {
     ...filterParams,
     interval,
   });
-  const subjectsQuery = useAnalyticsSubjects(filterParams);
   const allSubjectsQuery = useAnalyticsSubjects({});
-  const passRateQuery = useAnalyticsPassRate(filterParams);
   const weakStudentsQuery = useWeakStudents({ ...filterParams, limit: 10 });
   const studentDetailQuery = useStudentPerformance(
     selectedStudentId,
@@ -153,41 +143,15 @@ export function DashboardAnalyticsPreview() {
         set.add(item.subject);
       }
     }
-    for (const item of subjectsQuery.data ?? []) {
-      if (item.subject && item.subject !== 'Unknown') {
-        set.add(item.subject);
-      }
-    }
     if (subjectFilter !== 'all') {
       set.add(subjectFilter);
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [allSubjectsQuery.data, subjectsQuery.data, subjectFilter]);
+  }, [allSubjectsQuery.data, subjectFilter]);
 
   const overview = overviewQuery.data;
   const trendData = performanceQuery.data ?? [];
-  const subjectData = subjectsQuery.data ?? [];
-  const passRateData = passRateQuery.data;
   const studentRows = weakStudentsQuery.data ?? [];
-
-  const breakdown = useMemo(() => {
-    if (!passRateData) return [];
-    const items = [
-      { name: 'Passed', value: passRateData.passedAttempts },
-      { name: 'Failed', value: passRateData.failedAttempts },
-    ];
-    if (passRateData.ungradedAttempts > 0) {
-      items.push({ name: 'Ungraded', value: passRateData.ungradedAttempts });
-    }
-    return items;
-  }, [passRateData]);
-
-  const hasPassRateData = Boolean(
-    passRateData &&
-      (passRateData.totalAttempts > 0 ||
-        passRateData.passedAttempts > 0 ||
-        passRateData.failedAttempts > 0)
-  );
 
   const selectedListStudent = studentRows.find(
     (s) => s.studentId === selectedStudentId
@@ -205,15 +169,12 @@ export function DashboardAnalyticsPreview() {
             >
               Student Performance Analytics
             </h3>
-            {(overviewQuery.isFetching ||
-              performanceQuery.isFetching ||
-              subjectsQuery.isFetching) && (
+            {(overviewQuery.isFetching || performanceQuery.isFetching) && (
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0d9488]" />
             )}
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            Live quiz attempt metrics, trends, subject breakdown, and students
-            needing attention.
+            Student attempt metrics, trends, and students needing attention.
           </p>
         </div>
 
@@ -301,7 +262,7 @@ export function DashboardAnalyticsPreview() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            label="Quiz Attempts"
+            label="Total Attempts"
             value={overviewQuery.isLoading ? '—' : (overview?.totalAttempts ?? 0)}
             subtitle={
               overview && overview.ungradedAttempts > 0
@@ -351,9 +312,8 @@ export function DashboardAnalyticsPreview() {
         </div>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-5 xl:col-span-2">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      <div className="rounded-xl border border-slate-200 bg-white p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-sm font-semibold text-slate-900">
                 Performance Trend
@@ -473,140 +433,13 @@ export function DashboardAnalyticsPreview() {
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <h4 className="text-sm font-semibold text-slate-900">
-                Pass / Fail Breakdown
-              </h4>
-              <p className="mt-1 text-xs text-slate-500">
-                {passRateData
-                  ? `${passRateData.totalAttempts} total · ${passRateData.passRate.toFixed(1)}% pass rate`
-                  : 'Graded and ungraded attempts.'}
-              </p>
-            </div>
-          </div>
-          {passRateQuery.isLoading ||
-          passRateQuery.isError ||
-          !hasPassRateData ? (
-            <PanelState
-              loading={passRateQuery.isLoading}
-              error={passRateQuery.isError ? passRateQuery.error : undefined}
-              onRetry={() => passRateQuery.refetch()}
-              empty={!hasPassRateData}
-              emptyText="No pass/fail attempts for the selected filters."
-            />
-          ) : (
-            <div className="h-60 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={breakdown}
-                    dataKey="value"
-                    nameKey="name"
-                    innerRadius={58}
-                    outerRadius={82}
-                    paddingAngle={3}
-                  >
-                    {breakdown.map((entry, index) => (
-                      <Cell
-                        key={entry.name}
-                        fill={BREAKDOWN_COLORS[index % BREAKDOWN_COLORS.length]}
-                      />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(value) => [value, 'Attempts']} />
-                  <Legend wrapperStyle={{ fontSize: '0.75rem' }} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <h4 className="text-sm font-semibold text-slate-900">
-            Subject Performance
-          </h4>
-          <p className="mt-1 text-xs text-slate-500">
-            Average score and pass rate by subject.
-          </p>
-          {subjectsQuery.isLoading ||
-          subjectsQuery.isError ||
-          subjectData.length === 0 ? (
-            <PanelState
-              loading={subjectsQuery.isLoading}
-              error={subjectsQuery.isError ? subjectsQuery.error : undefined}
-              onRetry={() => subjectsQuery.refetch()}
-              empty={subjectData.length === 0}
-              emptyText="No subject results for the selected filters."
-            />
-          ) : (
-            <div className="mt-3 h-60 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <ComposedChart
-                  data={subjectData}
-                  margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
-                >
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="#f1f5f9"
-                  />
-                  <XAxis
-                    dataKey="subject"
-                    tick={{ fontSize: 11, fill: '#64748b' }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    domain={[0, 100]}
-                    tickFormatter={(value: number) => `${value}%`}
-                    tick={{ fontSize: 11, fill: '#64748b' }}
-                    axisLine={false}
-                    tickLine={false}
-                  />
-                  <Tooltip
-                    formatter={(value, name) => [
-                      `${Number(value).toFixed(1)}%`,
-                      name,
-                    ]}
-                    labelFormatter={(label, payload) => {
-                      const item = payload?.[0]?.payload as
-                        | { attemptCount?: number }
-                        | undefined;
-                      return item?.attemptCount !== undefined
-                        ? `${label} (${item.attemptCount} attempts)`
-                        : String(label);
-                    }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: '0.75rem' }} />
-                  <Bar
-                    dataKey="averagePercentage"
-                    name="Average score"
-                    fill="#0d9488"
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <Bar
-                    dataKey="passRate"
-                    name="Pass rate"
-                    fill="#6366f1"
-                    radius={[4, 4, 0, 0]}
-                  />
-                </ComposedChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </div>
-
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="border-b border-slate-100 px-5 py-4">
             <h4 className="text-sm font-semibold text-slate-900">
               Students Needing Attention
             </h4>
             <p className="mt-1 text-xs text-slate-500">
-              Lowest average scores across quiz attempts.
+              Lowest average scores across recorded attempts.
             </p>
           </div>
           {weakStudentsQuery.isLoading ? (
@@ -688,7 +521,6 @@ export function DashboardAnalyticsPreview() {
             </div>
           )}
         </div>
-      </div>
 
       <Modal
         open={Boolean(selectedStudentId)}

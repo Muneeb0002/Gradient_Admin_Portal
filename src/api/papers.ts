@@ -91,9 +91,13 @@ export async function uploadPastPaper(
       ['mimeType', 'mimetype', 'contentType'],
       payload.file.type || 'application/octet-stream'
     ),
-    size: pickNumber(paperObj, ['size', 'fileSize'], payload.file.size),
+    size: pickNumber(
+      paperObj,
+      ['length', 'size', 'fileSize'],
+      payload.file.size
+    ),
     createdAt:
-      pickString(paperObj, ['createdAt', 'uploadedAt']) ||
+      pickString(paperObj, ['uploadDate', 'createdAt', 'uploadedAt']) ||
       new Date().toISOString(),
   };
 

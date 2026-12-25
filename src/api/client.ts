@@ -12,8 +12,9 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
+  const isLoginRequest = config.url?.includes('/api/users/login');
   // SSR crash se bachne ke liye check
-  if (typeof window !== 'undefined') {
+  if (typeof window !== 'undefined' && !isLoginRequest) {
     const token =
       localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
     if (

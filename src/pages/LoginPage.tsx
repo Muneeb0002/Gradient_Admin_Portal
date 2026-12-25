@@ -38,14 +38,28 @@ export function LoginPage() {
             toast.error(res.message || 'Invalid email or password');
             return;
           }
-          const authToken = res?.token || 'session-authenticated';
+          const authToken = res?.token?.trim();
+          if (!authToken) {
+            toast.error('Authentication token was not returned by server');
+            return;
+          }
+          const resolvedRole = (
+            res?.role ??
+            res?.user?.role ??
+            res?.admin?.role ??
+            ''
+          ).toLowerCase();
+          if (resolvedRole && resolvedRole !== 'admin') {
+            toast.error('Admin access is required.');
+            return;
+          }
           const userEmail =
-            res?.admin?.email || res?.user?.email || email.trim();
-          const adminUser =
-            res?.user ??
-            (res?.admin
+            res?.user?.email || res?.admin?.email || email.trim();
+          const adminUser = res?.user
+            ? { ...res.user, role: res.user.role ?? res.role }
+            : res?.admin
               ? { ...res.admin, role: res.admin.role ?? res.role }
-              : undefined);
+              : undefined;
           login(authToken, userEmail, rememberMe, adminUser);
           toast.success(res?.message || 'Signed in successfully');
           navigate('/dashboard', { replace: true });
@@ -68,9 +82,8 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen bg-white text-slate-900">
-      {/* Left Panel — Clean Editorial Brand Surface (Desktop) */}
+      {/* Brand Panel */}
       <div className="relative hidden w-[44%] flex-col justify-between bg-[#162032] p-12 text-white lg:flex">
-        {/* Subtle hairline grid pattern */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.06]"
@@ -108,7 +121,7 @@ export function LoginPage() {
         </div>
       </div>
 
-      {/* Right Panel — Crisp Sign-In Form */}
+      {/* Sign-In Form */}
       <div className="flex flex-1 flex-col justify-between bg-slate-50/50 px-6 py-8 sm:px-12 lg:bg-white">
         {/* Mobile/Tablet Header */}
         <div className="flex items-center gap-2.5 lg:hidden">

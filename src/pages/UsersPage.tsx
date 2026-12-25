@@ -1,10 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Search, Trash2 } from 'lucide-react';
-import { toast } from 'sonner';
-import { ConfirmDeleteModal } from '../components/common/ConfirmDeleteModal';
+import { Search } from 'lucide-react';
 import { LogoLoader } from '../components/common/LogoLoader';
-import { mockUsers } from '../data/mockData';
-import type { StudentUser } from '../types';
 import { useFetchUsersList } from '../hooks/useFetchList';
 
 function formatDate(iso?: string) {
@@ -17,10 +13,7 @@ function formatDate(iso?: string) {
 }
 
 export function UsersPage() {
-  const [users, setUsers] = useState<StudentUser[]>(mockUsers);
   const [search, setSearch] = useState('');
-  const [deleteTarget, setDeleteTarget] = useState<StudentUser | null>(null);
-  
   const { data, isLoading, isError, error } = useFetchUsersList();
 
   const filteredUsers = useMemo(() => {
@@ -38,13 +31,6 @@ export function UsersPage() {
     });
   }, [data?.data, search]);
 
-  const handleConfirmDelete = () => {
-    if (!deleteTarget) return;
-    setUsers((prev) => prev.filter((u) => u.email !== deleteTarget.email));
-    toast.success(`User ${deleteTarget.email} removed`);
-    setDeleteTarget(null);
-  };
-
   if (isLoading) {
     return <LogoLoader />;
   }
@@ -59,14 +45,13 @@ export function UsersPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      {/* Header Row with Search */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-base font-semibold text-slate-900">
             Students ({data?.total})
           </h2>
           <p className="text-xs text-slate-500">
-            Search registered students by name, username, or email.
+            Search registered students by name or email.
           </p>
         </div>
 
@@ -82,24 +67,21 @@ export function UsersPage() {
         </div>
       </div>
 
-      {/* Users Table */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
               <tr>
                 <th className="px-5 py-3">Name</th>
-                <th className="px-5 py-3">Username</th>
                 <th className="px-5 py-3">Email</th>
-                <th className="px-5 py-3">Joined</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                <th className="px-5 py-3 text-right">Joined</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredUsers.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={3}
                     className="px-5 py-10 text-center text-sm text-slate-500"
                   >
                     {search.trim()
@@ -117,30 +99,17 @@ export function UsersPage() {
                     '—';
                   return (
                     <tr
-                      key={user.id ?? user.email}
+                      key={user.id ?? user._id ?? user.email}
                       className="transition hover:bg-slate-50/60"
                     >
                       <td className="px-5 py-3 font-medium text-slate-900">
                         {fullName}
                       </td>
                       <td className="px-5 py-3 text-slate-600">
-                        {user.firstName ? `@${user.lastName}` : '—'}
-                      </td>
-                      <td className="px-5 py-3 text-slate-600">
                         {user.email}
                       </td>
-                      <td className="px-5 py-3 text-xs text-slate-500 tabular-nums">
+                      <td className="px-5 py-3 text-right text-xs text-slate-500 tabular-nums">
                         {formatDate(user.createdAt)}
-                      </td>
-                      <td className="px-5 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => setDeleteTarget(user)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          <span>Delete</span>
-                        </button>
                       </td>
                     </tr>
                   );
@@ -150,15 +119,6 @@ export function UsersPage() {
           </table>
         </div>
       </div>
-
-      {/* Delete Confirmation Modal */}
-      <ConfirmDeleteModal
-        open={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={handleConfirmDelete}
-        title="Remove student"
-        targetLabel={deleteTarget?.email ?? ''}
-      />
     </div>
   );
 }

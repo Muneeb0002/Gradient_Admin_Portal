@@ -3,7 +3,6 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   ChevronLeft,
   ChevronRight,
-  ClipboardList,
   FileUp,
   LifeBuoy,
   LayoutDashboard,
@@ -18,7 +17,6 @@ import { useAuth } from '../../context/AuthContext';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', shortLabel: 'Home', icon: LayoutDashboard },
-  { to: '/quizzes', label: 'Quizzes', shortLabel: 'Quizzes', icon: ClipboardList },
   { to: '/papers', label: 'Past Papers', shortLabel: 'Papers', icon: FileUp },
   { to: '/issues', label: 'Issues', shortLabel: 'Issues', icon: LifeBuoy },
   { to: '/admins', label: 'Admins', shortLabel: 'Admins', icon: UserCog },
@@ -27,24 +25,74 @@ const NAV_ITEMS = [
   { to: '/broadcast', label: 'Broadcast', shortLabel: 'Broadcast', icon: Megaphone },
 ];
 
-const PAGE_TITLES: Record<string, string> = {
-  '/dashboard': 'Dashboard',
-  '/quizzes': 'Quiz Management',
-  '/papers': 'Past Papers',
-  '/issues': 'Issue Management',
-  '/admins': 'Administrators',
-  '/users': 'Students',
-  '/history': 'AI Chat Logs',
-  '/broadcast': 'Broadcasts',
+const PAGE_META: Record<string, { title: string; subtitle: string }> = {
+  '/dashboard': {
+    title: 'Dashboard',
+    subtitle: 'Overview of platform activity and performance',
+  },
+  '/papers': {
+    title: 'Past Papers',
+    subtitle: 'Upload and manage past paper files',
+  },
+  '/issues': {
+    title: 'Issue Management',
+    subtitle: 'Track, assign, and resolve student issues',
+  },
+  '/admins': {
+    title: 'Administrators',
+    subtitle: 'Manage console administrator accounts',
+  },
+  '/users': {
+    title: 'Students',
+    subtitle: 'Browse and search registered students',
+  },
+  '/history': {
+    title: 'AI Chat Logs',
+    subtitle: 'Review student questions and AI responses',
+  },
+  '/broadcast': {
+    title: 'Broadcasts',
+    subtitle: 'Send push notifications to students',
+  },
 };
 
+function toTitleCase(value: string): string {
+  return value
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+    .join(' ');
+}
+
 export function MainLayout() {
-  const { adminEmail, logout } = useAuth();
+  const { adminEmail, adminUser, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
 
-  const pageTitle = PAGE_TITLES[location.pathname] ?? 'Admin Console';
+  const pageMeta = PAGE_META[location.pathname] ?? {
+    title: 'Admin Console',
+    subtitle: 'Gradiant management workspace',
+  };
+
+  const fullName = [adminUser?.firstName, adminUser?.lastName]
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+  const emailPrefix = adminEmail?.split('@')[0] ?? '';
+  const displayName = fullName
+    ? toTitleCase(fullName)
+    : emailPrefix
+      ? toTitleCase(emailPrefix.replace(/[._-]+/g, ' '))
+      : 'Admin';
+
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('') || 'A';
 
   const handleLogout = () => {
     logout();
@@ -59,7 +107,6 @@ export function MainLayout() {
           collapsed ? 'w-[72px]' : 'w-60'
         }`}
       >
-        {/* Subtle hairline grid matching LoginPage */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 opacity-[0.04]"
@@ -74,7 +121,7 @@ export function MainLayout() {
           <div>
             {/* Brand Header + Collapse Arrow */}
             <div
-              className={`flex h-14 items-center border-b border-white/10 ${
+              className={`flex h-16 items-center border-b border-white/10 ${
                 collapsed ? 'justify-center px-2' : 'justify-between px-4'
               }`}
             >
@@ -172,26 +219,47 @@ export function MainLayout() {
 
       {/* Right Column: Fixed Header + Independently Scrollable Main Content */}
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
             <img
               src={logoImg}
               alt="Gradiant"
-              className="h-7 w-7 shrink-0 rounded-md object-cover ring-1 ring-slate-200 lg:hidden"
+              className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-slate-200 lg:hidden"
             />
-            <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-base">
-              {pageTitle}
-            </h1>
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-semibold tracking-tight text-slate-900">
+                {pageMeta.title}
+              </h1>
+              <p className="hidden truncate text-xs text-slate-500 sm:block">
+                {pageMeta.subtitle}
+              </p>
+            </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <div className="flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1">
-              <div className="flex h-5 w-5 items-center justify-center rounded-sm bg-[#162032] text-[11px] font-semibold text-white">
-                {(adminEmail?.[0] ?? 'A').toUpperCase()}
+          <div className="flex shrink-0 items-center gap-2.5">
+            <div className="flex items-center gap-2.5 rounded-full border border-slate-200/90 bg-slate-50/70 py-1 pr-3.5 pl-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#162032] to-[#0d9488] text-xs font-semibold text-white ring-2 ring-white">
+                {initials}
+                <span
+                  aria-hidden="true"
+                  className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white"
+                />
               </div>
-              <span className="hidden text-xs font-medium text-slate-700 sm:inline">
-                {adminEmail ?? 'superadmin@gradiant.app'}
-              </span>
+              <div className="hidden min-w-0 flex-col leading-tight sm:flex">
+                <div className="flex items-center gap-1.5">
+                  <span className="truncate text-xs font-semibold text-slate-900">
+                    {displayName}
+                  </span>
+                  <span className="rounded-full bg-[#0d9488]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#0f766e]">
+                    Admin
+                  </span>
+                </div>
+                {adminEmail && (
+                  <span className="truncate text-[11px] text-slate-500">
+                    {adminEmail}
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* Mobile & Tablet Logout Button */}
@@ -200,7 +268,7 @@ export function MainLayout() {
               onClick={handleLogout}
               aria-label="Sign out"
               title="Sign out"
-              className="cursor-pointer rounded-md border border-slate-200 bg-white p-1.5 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 lg:hidden"
+              className="cursor-pointer rounded-full border border-slate-200 bg-white p-2 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 lg:hidden"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -217,7 +285,7 @@ export function MainLayout() {
         aria-label="Mobile navigation"
         className="fixed right-0 bottom-0 left-0 z-30 border-t border-white/10 bg-[#162032] px-1 py-1.5 lg:hidden"
       >
-        <div className="mx-auto grid max-w-2xl grid-cols-8 gap-1">
+        <div className="mx-auto grid max-w-2xl grid-cols-7 gap-1">
           {NAV_ITEMS.map(({ to, shortLabel, icon: Icon }) => (
             <NavLink
               key={to}

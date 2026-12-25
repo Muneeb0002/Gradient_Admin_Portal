@@ -106,7 +106,6 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      {/* Compact Header Action Row */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-base font-semibold text-slate-900">Overview</h2>
@@ -133,7 +132,6 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* 3 Crisp KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard
           label="Total Admins"
@@ -150,7 +148,7 @@ export function DashboardPage() {
         <StatCard
           label="AI Chat Logs"
           value={totalHistory}
-          subtitle="Chat & quiz queries"
+          subtitle="Total recorded queries"
           icon={MessageSquareText}
         />
       </div>
