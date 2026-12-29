@@ -1,5 +1,3 @@
-import logoImg from '../../assets/logo.jpg';
-
 interface LogoLoaderProps {
   fullScreen?: boolean;
 }
@@ -13,11 +11,11 @@ export function LogoLoader({ fullScreen = false }: LogoLoaderProps) {
   return (
     <div aria-live="polite" aria-label="Loading" className={containerClass}>
       <div className="relative flex h-20 w-20 items-center justify-center">
-        <div className="absolute inset-0 animate-spin rounded-full border-2 border-slate-200 border-t-[#0d9488]" />
+        <div className="absolute inset-0 animate-spin rounded-full border-2 border-[#DCE4EE] border-t-[#0070BB]" />
         <img
-          src={logoImg}
+          src="/newGrandiantLogo.png"
           alt="Gradiant"
-          className="h-12 w-12 rounded-xl object-cover shadow-xs ring-1 ring-slate-200/80"
+          className="h-14 w-14 rounded-full bg-white p-1.5 object-contain shadow-xs ring-1 ring-[#DCE4EE]"
         />
       </div>
     </div>

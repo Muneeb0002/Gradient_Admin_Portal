@@ -80,7 +80,7 @@ export function BroadcastPage() {
         {/* Compose Form */}
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 sm:p-6 lg:col-span-3"
+          className="space-y-4 rounded-xl border border-[#DCE4EE] bg-white p-5 sm:p-6 lg:col-span-3"
         >
           <div>
             <label
@@ -95,7 +95,7 @@ export function BroadcastPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="New Physics Quiz Available"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
             />
           </div>
 
@@ -117,7 +117,7 @@ export function BroadcastPage() {
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="Write the notification message for all students..."
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
             />
           </div>
 
@@ -134,7 +134,7 @@ export function BroadcastPage() {
               value={dataJson}
               onChange={(e) => setDataJson(e.target.value)}
               placeholder='{"screen": "quiz"}'
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0d9488] focus:bg-white focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3.5 py-2 font-mono text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#0070BB] focus:bg-white focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
             />
           </div>
 
@@ -142,7 +142,7 @@ export function BroadcastPage() {
             <button
               type="submit"
               disabled={broadcastMutation.isPending}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0d9488] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0070BB] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#005A99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {broadcastMutation.isPending ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -158,14 +158,14 @@ export function BroadcastPage() {
 
         {/* Right Column: Mobile Preview + Delivery Report */}
         <div className="space-y-5 lg:col-span-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="rounded-xl border border-[#DCE4EE] bg-white p-5">
             <h3 className="mb-3 text-xs font-semibold tracking-wider text-slate-500 uppercase">
               Notification Preview
             </h3>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+            <div className="rounded-lg border border-[#DCE4EE] bg-[#EDF2F7] p-3.5">
               <div className="flex items-start gap-3">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#162032] text-[#2dd4bf]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#0070BB]/10 text-[#0070BB] border border-[#0070BB]/28">
                   <Bell className="h-4 w-4" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -188,7 +188,7 @@ export function BroadcastPage() {
           </div>
 
           {report && (
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
+            <div className="rounded-xl border border-[#DCE4EE] bg-white p-5">
               <h3 className="text-sm font-semibold text-slate-900">
                 Delivery Report
               </h3>
@@ -199,7 +199,7 @@ export function BroadcastPage() {
               )}
 
               <div className="mt-4 grid grid-cols-3 gap-3">
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-center">
+                <div className="rounded-lg border border-[#DCE4EE] bg-[#EDF2F7] p-3 text-center">
                   <p className="text-[11px] font-medium text-slate-500 uppercase">
                     Saved
                   </p>
@@ -207,19 +207,19 @@ export function BroadcastPage() {
                     {report.savedCount}
                   </p>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-center">
+                <div className="rounded-lg border border-[#DCE4EE] bg-[#EDF2F7] p-3 text-center">
                   <p className="text-[11px] font-medium text-slate-500 uppercase">
                     Success
                   </p>
-                  <p className="mt-1 text-lg font-semibold text-[#0d9488] tabular-nums">
+                  <p className="mt-1 text-lg font-semibold text-[#0070BB] tabular-nums">
                     {report.successCount}
                   </p>
                 </div>
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-center">
+                <div className="rounded-lg border border-[#DCE4EE] bg-[#EDF2F7] p-3 text-center">
                   <p className="text-[11px] font-medium text-slate-500 uppercase">
                     Failed
                   </p>
-                  <p className="mt-1 text-lg font-semibold text-rose-600 tabular-nums">
+                  <p className="mt-1 text-lg font-semibold text-[#E11D48] tabular-nums">
                     {report.failureCount}
                   </p>
                 </div>

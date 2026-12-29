@@ -7,6 +7,11 @@ body,
   min-height: 0;
 }
 
+body {
+  background: linear-gradient(180deg, #F5F5F5 0%, #EEF2F6 100%);
+  color: #0F172A;
+}
+
 .scrollbar-hidden {
   -ms-overflow-style: none;
   scrollbar-width: none;

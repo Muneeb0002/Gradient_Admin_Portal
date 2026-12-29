@@ -12,7 +12,6 @@ import {
   UserCog,
   Users,
 } from 'lucide-react';
-import logoImg from '../../assets/logo.jpg';
 import { useAuth } from '../../context/AuthContext';
 
 const NAV_ITEMS = [
@@ -100,39 +99,29 @@ export function MainLayout() {
   };
 
   return (
-    <div className="fixed inset-0 flex h-dvh min-h-0 w-full overflow-hidden bg-slate-50 text-slate-900">
+    <div className="fixed inset-0 flex h-dvh min-h-0 w-full overflow-hidden bg-linear-to-b from-[#F5F5F5] to-[#EEF2F6] text-[#0F172A]">
       {/* Desktop Fixed Sidebar (Hidden on Mobile & Tablet < lg) */}
       <aside
-        className={`relative hidden h-full shrink-0 border-r border-slate-800/60 bg-[#162032] transition-all duration-200 lg:block ${
-          collapsed ? 'w-[72px]' : 'w-60'
+        className={`relative hidden h-full shrink-0 border-r border-[#DCE4EE] bg-white transition-all duration-200 lg:block ${
+          collapsed ? 'w-18' : 'w-60'
         }`}
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
-            backgroundSize: '36px 36px',
-          }}
-        />
-
-        <div className="relative flex h-full flex-col justify-between overflow-hidden text-slate-100">
+        <div className="relative flex h-full flex-col justify-between overflow-hidden text-[#334155]">
           <div>
             {/* Brand Header + Collapse Arrow */}
             <div
-              className={`flex h-16 items-center border-b border-white/10 ${
+              className={`flex h-16 items-center border-b border-[#DCE4EE] ${
                 collapsed ? 'justify-center px-2' : 'justify-between px-4'
               }`}
             >
               <div className="flex items-center gap-2.5 overflow-hidden">
                 <img
-                  src={logoImg}
+                  src="/newGrandiantLogo.png"
                   alt="Gradiant"
-                  className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-white/15"
+                  className="h-10 w-10 shrink-0 object-contain"
                 />
                 {!collapsed && (
-                  <span className="truncate text-sm font-semibold tracking-tight text-white">
+                  <span className="truncate text-sm font-semibold tracking-tight text-[#0F172A]">
                     Gradiant
                   </span>
                 )}
@@ -144,7 +133,7 @@ export function MainLayout() {
                   onClick={() => setCollapsed(true)}
                   aria-label="Collapse sidebar"
                   title="Collapse sidebar"
-                  className="cursor-pointer rounded-md p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                  className="cursor-pointer rounded-md p-1 text-[#64748B] transition hover:bg-[#EDF2F7] hover:text-[#0F172A]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -153,13 +142,13 @@ export function MainLayout() {
 
             {/* Expand Arrow when collapsed */}
             {collapsed && (
-              <div className="flex justify-center border-b border-white/10 py-2">
+              <div className="flex justify-center border-b border-[#DCE4EE] py-2">
                 <button
                   type="button"
                   onClick={() => setCollapsed(false)}
                   aria-label="Expand sidebar"
                   title="Expand sidebar"
-                  className="cursor-pointer rounded-md p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
+                  className="cursor-pointer rounded-md p-1 text-[#64748B] transition hover:bg-[#EDF2F7] hover:text-[#0F172A]"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -178,8 +167,8 @@ export function MainLayout() {
                       collapsed ? 'justify-center px-2' : 'gap-3 px-3'
                     } ${
                       isActive
-                        ? 'bg-white/10 text-white'
-                        : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                        ? 'bg-[#0070BB]/10 font-semibold text-[#0070BB]'
+                        : 'text-[#334155] hover:bg-[#EDF2F7] hover:text-[#0F172A]'
                     }`
                   }
                 >
@@ -188,8 +177,8 @@ export function MainLayout() {
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
                           isActive
-                            ? 'text-[#2dd4bf]'
-                            : 'text-slate-400 group-hover:text-slate-200'
+                            ? 'text-[#0070BB]'
+                            : 'text-[#64748B] group-hover:text-[#0070BB]'
                         }`}
                       />
                       {!collapsed && <span className="truncate">{label}</span>}
@@ -201,12 +190,12 @@ export function MainLayout() {
           </div>
 
           {/* Fixed Bottom Logout Button */}
-          <div className="shrink-0 border-t border-white/10 p-2.5">
+          <div className="shrink-0 border-t border-[#DCE4EE] p-2.5">
             <button
               type="button"
               onClick={handleLogout}
               title={collapsed ? 'Sign out' : undefined}
-              className={`flex w-full cursor-pointer items-center rounded-md py-2 text-[13px] font-medium text-slate-400 transition hover:bg-white/5 hover:text-white ${
+              className={`flex w-full cursor-pointer items-center rounded-md py-2 text-[13px] font-medium text-[#64748B] transition hover:bg-rose-50 hover:text-[#E11D48] ${
                 collapsed ? 'justify-center px-2' : 'gap-3 px-3'
               }`}
             >
@@ -219,26 +208,26 @@ export function MainLayout() {
 
       {/* Right Column: Fixed Header + Independently Scrollable Main Content */}
       <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200/80 bg-white px-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:px-6">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-[#DCE4EE] bg-white px-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <img
-              src={logoImg}
+              src="/newGrandiantLogo.png"
               alt="Gradiant"
-              className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-slate-200 lg:hidden"
+              className="h-9 w-9 shrink-0 object-contain lg:hidden"
             />
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold tracking-tight text-slate-900">
+              <h1 className="truncate text-base font-semibold tracking-tight text-[#0F172A]">
                 {pageMeta.title}
               </h1>
-              <p className="hidden truncate text-xs text-slate-500 sm:block">
+              <p className="hidden truncate text-xs text-[#64748B] sm:block">
                 {pageMeta.subtitle}
               </p>
             </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
-            <div className="flex items-center gap-2.5 rounded-full border border-slate-200/90 bg-slate-50/70 py-1 pr-3.5 pl-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-              <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#162032] to-[#0d9488] text-xs font-semibold text-white ring-2 ring-white">
+            <div className="flex items-center gap-2.5 rounded-full border border-[#DCE4EE] bg-[#EDF2F7]/70 py-1 pr-3.5 pl-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[#0070BB] to-[#005A99] text-xs font-semibold text-white ring-2 ring-white">
                 {initials}
                 <span
                   aria-hidden="true"
@@ -247,15 +236,15 @@ export function MainLayout() {
               </div>
               <div className="hidden min-w-0 flex-col leading-tight sm:flex">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate text-xs font-semibold text-slate-900">
+                  <span className="truncate text-xs font-semibold text-[#0F172A]">
                     {displayName}
                   </span>
-                  <span className="rounded-full bg-[#0d9488]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#0f766e]">
+                  <span className="rounded-full border border-[#0070BB]/28 bg-[#0070BB]/10 px-1.5 py-0.5 text-[10px] font-medium text-[#005A99]">
                     Admin
                   </span>
                 </div>
                 {adminEmail && (
-                  <span className="truncate text-[11px] text-slate-500">
+                  <span className="truncate text-[11px] text-[#64748B]">
                     {adminEmail}
                   </span>
                 )}
@@ -268,7 +257,7 @@ export function MainLayout() {
               onClick={handleLogout}
               aria-label="Sign out"
               title="Sign out"
-              className="cursor-pointer rounded-full border border-slate-200 bg-white p-2 text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 lg:hidden"
+              className="cursor-pointer rounded-full border border-[#DCE4EE] bg-white p-2 text-[#64748B] transition hover:bg-rose-50 hover:text-[#E11D48] lg:hidden"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -283,7 +272,7 @@ export function MainLayout() {
       {/* Mobile & Tablet Bottom Navigation (< lg) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed right-0 bottom-0 left-0 z-30 border-t border-white/10 bg-[#162032] px-1 py-1.5 lg:hidden"
+        className="fixed right-0 bottom-0 left-0 z-30 border-t border-[#DCE4EE] bg-white px-1 py-1.5 shadow-[0_-1px_3px_rgba(15,23,42,0.04)] lg:hidden"
       >
         <div className="mx-auto grid max-w-2xl grid-cols-7 gap-1">
           {NAV_ITEMS.map(({ to, shortLabel, icon: Icon }) => (
@@ -293,8 +282,8 @@ export function MainLayout() {
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-[10px] font-medium transition sm:px-1 sm:text-[11px] ${
                   isActive
-                    ? 'bg-white/10 text-white'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-[#0070BB]/10 font-semibold text-[#0070BB]'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
                 }`
               }
             >
@@ -302,7 +291,7 @@ export function MainLayout() {
                 <>
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      isActive ? 'text-[#2dd4bf]' : 'text-slate-400'
+                      isActive ? 'text-[#0070BB]' : 'text-[#64748B]'
                     }`}
                   />
                   <span className="truncate">{shortLabel}</span>

@@ -14,17 +14,19 @@ export function StatCard({
   icon: Icon,
 }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5">
+    <div className="rounded-xl border border-[#DCE4EE] bg-white p-5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-slate-500">{label}</span>
-        <Icon className="h-4 w-4 text-slate-400" />
+        <span className="text-xs font-medium text-[#64748B]">{label}</span>
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#0070BB]/10 text-[#0070BB]">
+          <Icon className="h-4 w-4" />
+        </div>
       </div>
       <div className="mt-2.5 flex items-baseline justify-between gap-2">
-        <p className="text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        <p className="text-2xl font-semibold tracking-tight text-[#0F172A] tabular-nums">
           {value}
         </p>
         {subtitle && (
-          <span className="text-xs text-slate-500">{subtitle}</span>
+          <span className="text-xs text-[#64748B]">{subtitle}</span>
         )}
       </div>
     </div>

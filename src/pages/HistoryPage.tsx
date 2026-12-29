@@ -79,7 +79,7 @@ export function HistoryPage() {
         </div>
 
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+          <div className="inline-flex rounded-lg border border-[#DCE4EE] bg-white p-0.5">
             {(['all', 'chat', 'quiz'] as const).map((mode) => (
               <button
                 key={mode}
@@ -90,7 +90,7 @@ export function HistoryPage() {
                 }}
                 className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium capitalize transition ${
                   modeFilter === mode
-                    ? 'bg-[#162032] text-white'
+                    ? 'bg-[#0070BB] text-white'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -109,14 +109,14 @@ export function HistoryPage() {
                 setCurrentPage(1);
               }}
               placeholder="Search logs..."
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
             />
           </div>
         </div>
       </div>
 
       {/* History Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
@@ -149,7 +149,7 @@ export function HistoryPage() {
                       @{item.username}
                     </td>
                     <td className="px-5 py-3">
-                      <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700 capitalize">
+                      <span className="inline-flex rounded-md border border-[#DCE4EE] bg-[#EDF2F7] px-2 py-0.5 text-xs font-medium text-slate-700 capitalize">
                         {item.mode}
                       </span>
                     </td>
@@ -166,7 +166,7 @@ export function HistoryPage() {
                       <button
                         type="button"
                         onClick={() => setSelectedChat(item)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#DCE4EE] bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
                       >
                         <Eye className="h-3.5 w-3.5 text-slate-500" />
                         <span>View</span>
@@ -203,7 +203,7 @@ export function HistoryPage() {
                 type="button"
                 disabled={safePage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#DCE4EE] bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Prev</span>
@@ -219,7 +219,7 @@ export function HistoryPage() {
                 onClick={() =>
                   setCurrentPage((p) => Math.min(totalPages, p + 1))
                 }
-                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#DCE4EE] bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -244,18 +244,18 @@ export function HistoryPage() {
         {selectedChat && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 capitalize">
+              <span className="inline-flex rounded-md border border-[#DCE4EE] bg-[#EDF2F7] px-2.5 py-0.5 text-xs font-medium text-slate-700 capitalize">
                 Mode: {selectedChat.mode}
               </span>
               {selectedChat.marks !== null &&
                 selectedChat.marks !== undefined && (
-                  <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-700 tabular-nums">
+                  <span className="inline-flex rounded-md border border-[#DCE4EE] bg-[#EDF2F7] px-2.5 py-0.5 text-xs font-medium text-slate-700 tabular-nums">
                     Marks: {selectedChat.marks}
                   </span>
                 )}
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <div className="rounded-lg border border-[#DCE4EE] bg-[#EDF2F7] p-4">
               <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 Student Question
               </p>
@@ -264,7 +264,7 @@ export function HistoryPage() {
               </p>
             </div>
 
-            <div className="rounded-lg border border-slate-200 bg-white p-4">
+            <div className="rounded-lg border border-[#DCE4EE] bg-white p-4">
               <p className="mb-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                 AI Response
               </p>

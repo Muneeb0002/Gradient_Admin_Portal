@@ -173,7 +173,7 @@ export function AdminsPage() {
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0d9488] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e]"
+          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#0070BB] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#005A99]"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>Create Admin</span>
@@ -181,7 +181,7 @@ export function AdminsPage() {
       </div>
 
       {/* Admins Table */}
-      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-medium tracking-wider text-slate-500 uppercase">
@@ -228,7 +228,7 @@ export function AdminsPage() {
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(admin)}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#DCE4EE] bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           <span>Delete</span>
@@ -268,7 +268,7 @@ export function AdminsPage() {
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder="First name"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
               />
             </div>
             <div>
@@ -284,7 +284,7 @@ export function AdminsPage() {
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 placeholder="Last name"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
               />
             </div>
           </div>
@@ -302,7 +302,7 @@ export function AdminsPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@domain.com"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
             />
           </div>
 
@@ -320,7 +320,7 @@ export function AdminsPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
               />
               <button
                 type="button"
@@ -351,7 +351,7 @@ export function AdminsPage() {
                 value={createdBy}
                 onChange={(e) => setCreatedBy(e.target.value)}
                 placeholder="your-email@domain.com"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
               />
             </div>
             <div>
@@ -368,7 +368,7 @@ export function AdminsPage() {
                   value={createdByPass}
                   onChange={(e) => setCreatedByPass(e.target.value)}
                   placeholder="Your password"
-                  className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+                  className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
                 />
                 <button
                   type="button"
@@ -403,7 +403,7 @@ export function AdminsPage() {
             <button
               type="submit"
               disabled={createAdminMutation.isPending}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0d9488] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0070BB] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#005A99] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {createAdminMutation.isPending && (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -439,7 +439,7 @@ export function AdminsPage() {
               value={deleteCreatedBy}
               onChange={(e) => setDeleteCreatedBy(e.target.value)}
               placeholder="your-email@domain.com"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
             />
           </div>
           <div>
@@ -456,7 +456,7 @@ export function AdminsPage() {
                 value={deleteCreatedByPass}
                 onChange={(e) => setDeleteCreatedByPass(e.target.value)}
                 placeholder="Your password"
-                className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
               />
               <button
                 type="button"

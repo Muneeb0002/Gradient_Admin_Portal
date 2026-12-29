@@ -124,7 +124,7 @@ export function DashboardPage() {
           </Link>
           <Link
             to="/admins"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0d9488] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0070BB] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#005A99]"
           >
             <UserPlus className="h-3.5 w-3.5" />
             <span>Add Admin</span>
@@ -154,7 +154,7 @@ export function DashboardPage() {
       </div>
 
       {/* Activity Chart */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="rounded-xl border border-[#DCE4EE] bg-white p-5">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold text-slate-900">
@@ -175,8 +175,8 @@ export function DashboardPage() {
             >
               <defs>
                 <linearGradient id="chatsGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0d9488" stopOpacity={0.14} />
-                  <stop offset="95%" stopColor="#0d9488" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#0070BB" stopOpacity={0.14} />
+                  <stop offset="95%" stopColor="#0070BB" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid
@@ -198,7 +198,7 @@ export function DashboardPage() {
               <Tooltip
                 contentStyle={{
                   borderRadius: '0.5rem',
-                  borderColor: '#e2e8f0',
+                  borderColor: '#DCE4EE',
                   boxShadow: '0 4px 12px rgba(15, 23, 42, 0.06)',
                   fontSize: '0.75rem',
                 }}
@@ -207,7 +207,7 @@ export function DashboardPage() {
                 type="monotone"
                 dataKey="chats"
                 name="Queries"
-                stroke="#0d9488"
+                stroke="#0070BB"
                 strokeWidth={2}
                 fillOpacity={1}
                 fill="url(#chatsGrad)"
@@ -222,14 +222,14 @@ export function DashboardPage() {
       {/* Recent Tables */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Recent Students */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <h3 className="text-sm font-semibold text-slate-900">
               Recent Students
             </h3>
             <Link
               to="/users"
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 transition hover:text-[#0d9488]"
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 transition hover:text-[#0070BB]"
             >
               <span>View all</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -278,14 +278,14 @@ export function DashboardPage() {
         </div>
 
         {/* Recent AI Queries */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white">
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
             <h3 className="text-sm font-semibold text-slate-900">
               Recent AI Queries
             </h3>
             <Link
               to="/history"
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 transition hover:text-[#0d9488]"
+              className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 transition hover:text-[#0070BB]"
             >
               <span>View all</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -320,7 +320,7 @@ export function DashboardPage() {
                         @{item.username}
                       </td>
                       <td className="truncate px-5 py-3">
-                        <span className="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700 capitalize">
+                        <span className="inline-flex rounded-md border border-[#DCE4EE] bg-[#EDF2F7] px-2 py-0.5 text-xs font-medium text-slate-700 capitalize">
                           {item.mode}
                         </span>
                       </td>

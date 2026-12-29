@@ -32,7 +32,7 @@ function Metric({
   value: string | number;
 }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+    <div className="rounded-lg border border-[#DCE4EE] bg-[#EDF2F7] p-3">
       <p className="text-xs text-slate-500">{label}</p>
       <p className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">
         {value}
@@ -57,7 +57,7 @@ function PanelState({
   if (loading) {
     return (
       <div className="flex h-60 items-center justify-center text-sm text-slate-500">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#0d9488]" />
+        <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#0070BB]" />
         Loading analytics...
       </div>
     );
@@ -170,7 +170,7 @@ export function DashboardAnalyticsPreview() {
               Student Performance Analytics
             </h3>
             {(overviewQuery.isFetching || performanceQuery.isFetching) && (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0d9488]" />
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0070BB]" />
             )}
           </div>
           <p className="mt-1 text-xs text-slate-500">
@@ -188,7 +188,7 @@ export function DashboardAnalyticsPreview() {
             onChange={(event) =>
               setDatePreset(event.target.value as DatePreset)
             }
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#0d9488] focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#0070BB] focus:outline-none"
           >
             <option value="default">Default (recent 30d)</option>
             <option value="7">Last 7 days</option>
@@ -207,7 +207,7 @@ export function DashboardAnalyticsPreview() {
                 type="date"
                 value={customFromDate}
                 onChange={(e) => setCustomFromDate(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-[#0d9488] focus:outline-none"
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-[#0070BB] focus:outline-none"
               />
               <span className="text-xs text-slate-400">to</span>
               <label className="sr-only" htmlFor="analytics-to-date">
@@ -218,7 +218,7 @@ export function DashboardAnalyticsPreview() {
                 type="date"
                 value={customToDate}
                 onChange={(e) => setCustomToDate(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-[#0d9488] focus:outline-none"
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-[#0070BB] focus:outline-none"
               />
             </div>
           )}
@@ -230,7 +230,7 @@ export function DashboardAnalyticsPreview() {
             id="analytics-subject"
             value={subjectFilter}
             onChange={(event) => setSubjectFilter(event.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#0d9488] focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#0070BB] focus:outline-none"
           >
             <option value="all">All subjects</option>
             {subjectOptions.map((subject) => (
@@ -312,7 +312,7 @@ export function DashboardAnalyticsPreview() {
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
+      <div className="rounded-xl border border-[#DCE4EE] bg-white p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-sm font-semibold text-slate-900">
@@ -334,7 +334,7 @@ export function DashboardAnalyticsPreview() {
                   setInterval(value);
                 }
               }}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-[#0d9488] focus:outline-none"
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-[#0070BB] focus:outline-none"
             >
               <option value="day">Daily</option>
               <option value="week">Weekly</option>
@@ -368,12 +368,12 @@ export function DashboardAnalyticsPreview() {
                     >
                       <stop
                         offset="5%"
-                        stopColor="#0d9488"
+                        stopColor="#0070BB"
                         stopOpacity={0.18}
                       />
                       <stop
                         offset="95%"
-                        stopColor="#0d9488"
+                        stopColor="#0070BB"
                         stopOpacity={0}
                       />
                     </linearGradient>
@@ -415,7 +415,7 @@ export function DashboardAnalyticsPreview() {
                     type="monotone"
                     dataKey="averagePercentage"
                     name="Average score"
-                    stroke="#0d9488"
+                    stroke="#0070BB"
                     strokeWidth={2}
                     fill="url(#analyticsScoreGradient)"
                   />
@@ -433,7 +433,7 @@ export function DashboardAnalyticsPreview() {
           )}
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white">
           <div className="border-b border-slate-100 px-5 py-4">
             <h4 className="text-sm font-semibold text-slate-900">
               Students Needing Attention
@@ -444,7 +444,7 @@ export function DashboardAnalyticsPreview() {
           </div>
           {weakStudentsQuery.isLoading ? (
             <div className="flex items-center justify-center py-12 text-sm text-slate-500">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#0d9488]" />
+              <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#0070BB]" />
               Loading students...
             </div>
           ) : weakStudentsQuery.isError ? (
@@ -504,7 +504,7 @@ export function DashboardAnalyticsPreview() {
                           onClick={() =>
                             setSelectedStudentId(student.studentId)
                           }
-                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#DCE4EE] bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           View
@@ -535,7 +535,7 @@ export function DashboardAnalyticsPreview() {
       >
         {studentDetailQuery.isLoading ? (
           <div className="flex items-center justify-center py-12 text-sm text-slate-500">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#0d9488]" />
+            <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#0070BB]" />
             Loading student performance...
           </div>
         ) : studentDetailQuery.isError || !studentDetail ? (
@@ -575,7 +575,7 @@ export function DashboardAnalyticsPreview() {
             </div>
 
             {studentDetail.summary.averageMarks !== null && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              <div className="rounded-lg border border-[#DCE4EE] bg-[#EDF2F7] px-3 py-2 text-xs text-slate-600">
                 Average marks:{' '}
                 <span className="font-semibold text-slate-900">
                   {studentDetail.summary.averageMarks.toFixed(1)}

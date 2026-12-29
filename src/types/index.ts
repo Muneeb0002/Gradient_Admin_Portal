@@ -273,11 +273,12 @@ export interface UploadedPastPaper {
   title: string;
   subject: string;
   year: string;
-  session: string;
+  session?: string;
   paperCode?: string;
   fileName: string;
   mimeType: string;
   size: number;
+  fileUrl?: string;
   createdAt?: string;
 }
 
@@ -285,4 +286,24 @@ export interface UploadPastPaperResponse {
   success: boolean;
   message?: string;
   data: UploadedPastPaper;
+}
+
+export interface PastPaperListParams {
+  subject?: string;
+  year?: number;
+  page?: number;
+  limit?: number;
+}
+
+export interface PastPaperListResponse {
+  success: boolean;
+  total: number;
+  page: number;
+  limit: number;
+  data: UploadedPastPaper[];
+}
+
+export interface DeletePastPaperResponse {
+  success?: boolean;
+  message?: string;
 }

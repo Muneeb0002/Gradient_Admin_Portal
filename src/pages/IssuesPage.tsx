@@ -114,13 +114,13 @@ function SummaryCard({
   tone: 'teal' | 'rose' | 'amber' | 'green';
 }) {
   const toneClasses = {
-    teal: 'bg-teal-50 text-teal-700',
+    teal: 'bg-[#0070BB]/10 text-[#0070BB]',
     rose: 'bg-rose-50 text-rose-700',
     amber: 'bg-amber-50 text-amber-700',
     green: 'bg-emerald-50 text-emerald-700',
   };
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
+    <div className="rounded-xl border border-[#DCE4EE] bg-white p-4">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-slate-500">{label}</span>
         <span className={`rounded-lg p-2 ${toneClasses[tone]}`}>
@@ -357,7 +357,7 @@ export function IssuesPage() {
         />
       </div>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <section className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white">
         <div className="space-y-4 border-b border-slate-100 p-4 sm:px-5 sm:py-4">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
             <div className="flex items-center gap-2">
@@ -370,7 +370,7 @@ export function IssuesPage() {
                 </p>
               </div>
               {isFetching && (
-                <Loader2 className="h-4 w-4 animate-spin text-[#0d9488]" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#0070BB]" />
               )}
             </div>
             <div className="relative sm:w-72">
@@ -384,7 +384,7 @@ export function IssuesPage() {
                 }}
                 placeholder="Search issues or students..."
                 aria-label="Search issues"
-                className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+                className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
               />
             </div>
           </div>
@@ -571,7 +571,7 @@ export function IssuesPage() {
                         type="button"
                         onClick={() => setSelectedIssueId(issue.id)}
                         aria-label={`Open issue ${issue.displayId}`}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[#DCE4EE] bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         View
@@ -657,7 +657,7 @@ export function IssuesPage() {
       >
         {detailQuery.isLoading && !selectedIssue ? (
           <div className="flex items-center justify-center py-12 text-sm text-slate-500">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#0d9488]" />
+            <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#0070BB]" />
             Loading issue details...
           </div>
         ) : detailQuery.isError && !selectedIssue ? (
@@ -727,7 +727,7 @@ export function IssuesPage() {
                       isAnyMutationPending
                     }
                     onChange={(event) => handleAssignIssue(event.target.value)}
-                    className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-[#0d9488] focus:outline-none disabled:bg-slate-50 disabled:text-slate-500"
+                    className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-[#0070BB] focus:outline-none disabled:bg-slate-50 disabled:text-slate-500"
                   >
                     <option value="" disabled>
                       Select an admin...
@@ -823,7 +823,7 @@ export function IssuesPage() {
                     type="button"
                     disabled={isAnyMutationPending}
                     onClick={() => handleStatusChange('closed')}
-                    className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#162032] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0070BB] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#005A99] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {statusMutation.isPending && (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -894,13 +894,13 @@ function IssueResolutionForm({
         value={note}
         onChange={(event) => setNote(event.target.value)}
         placeholder="Describe the fix or action taken..."
-        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/15 focus:outline-none"
+        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
       />
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="submit"
           disabled={disabled}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0d9488] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#0f766e] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0070BB] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#005A99] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isResolving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {isResolving ? 'Resolving...' : 'Mark resolved'}
@@ -942,7 +942,7 @@ function FilterSelect<T extends string>({
         id={id}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#0d9488] focus:outline-none"
+        className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-[#0070BB] focus:outline-none"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
