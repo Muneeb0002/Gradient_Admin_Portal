@@ -77,7 +77,8 @@ export function normalizeIssue(raw: unknown): Issue {
     ? (rawPriority as IssuePriority)
     : 'medium';
 
-  const rawStudent = obj.student ?? obj.reportedBy ?? obj.user;
+  const rawStudent =
+    obj.student ?? obj.reportedBy ?? obj.user ?? obj.studentId ?? obj.userId;
   const student = normalizePerson(
     rawStudent,
     pickString(obj, ['studentId', 'userId']),
@@ -85,7 +86,8 @@ export function normalizeIssue(raw: unknown): Issue {
     pickString(obj, ['studentEmail', 'reporterEmail'])
   ) ?? { id: '', name: 'Student', email: '' };
 
-  const rawAssignee = obj.assignee ?? obj.assignedTo;
+  const rawAssignee =
+    obj.assignee ?? obj.assignedTo ?? obj.assigneeId ?? obj.assignedToId;
   const assignee = normalizePerson(
     rawAssignee,
     pickString(obj, ['assigneeId', 'assignedToId']),

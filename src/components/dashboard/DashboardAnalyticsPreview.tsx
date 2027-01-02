@@ -1,5 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Eye, GraduationCap, Loader2, RefreshCw, Target, Users } from 'lucide-react';
+import {
+  Download,
+  Eye,
+  GraduationCap,
+  Loader2,
+  RefreshCw,
+  Target,
+  Users,
+} from 'lucide-react';
+import { toast } from 'sonner';
 import {
   Area,
   AreaChart,
@@ -19,6 +28,7 @@ import {
   useWeakStudents,
 } from '../../hooks/useAnalytics';
 import type { AnalyticsFilterParams, AnalyticsInterval } from '../../types';
+import { exportRowsToCsv } from '../../utils/exportCsv';
 import { Modal } from '../common/Modal';
 import { StatCard } from '../common/StatCard';
 
@@ -157,6 +167,60 @@ export function DashboardAnalyticsPreview() {
     (s) => s.studentId === selectedStudentId
   );
   const studentDetail = studentDetailQuery.data;
+
+  const handleExportTrendCsv = () => {
+    const rows = trendData.map((point) => ({
+      period: point.period,
+      attemptCount: point.attemptCount,
+      averagePercentage: Number(point.averagePercentage.toFixed(1)),
+      passRate: Number(point.passRate.toFixed(1)),
+    }));
+
+    const exported = exportRowsToCsv(rows, {
+      filename: 'performance-trend',
+      headers: [
+        { key: 'period', displayLabel: 'Period' },
+        { key: 'attemptCount', displayLabel: 'Attempts' },
+        { key: 'averagePercentage', displayLabel: 'Average Score (%)' },
+        { key: 'passRate', displayLabel: 'Pass Rate (%)' },
+      ],
+    });
+
+    if (exported) {
+      toast.success(`Exported ${rows.length} trend records to CSV.`);
+    } else {
+      toast.info('No trend data to export.');
+    }
+  };
+
+  const handleExportWeakStudentsCsv = () => {
+    const rows = studentRows.map((student) => ({
+      studentName: student.studentName,
+      email: student.email,
+      averagePercentage: Number(student.averagePercentage.toFixed(1)),
+      attemptCount: student.attemptCount,
+      passedCount: student.passedCount ?? '',
+      failedCount: student.failedCount ?? '',
+    }));
+
+    const exported = exportRowsToCsv(rows, {
+      filename: 'students-needing-attention',
+      headers: [
+        { key: 'studentName', displayLabel: 'Student Name' },
+        { key: 'email', displayLabel: 'Email' },
+        { key: 'averagePercentage', displayLabel: 'Average Score (%)' },
+        { key: 'attemptCount', displayLabel: 'Attempts' },
+        { key: 'passedCount', displayLabel: 'Passed' },
+        { key: 'failedCount', displayLabel: 'Failed' },
+      ],
+    });
+
+    if (exported) {
+      toast.success(`Exported ${rows.length} students to CSV.`);
+    } else {
+      toast.info('No student performance records to export.');
+    }
+  };
 
   return (
     <section className="space-y-4" aria-labelledby="analytics-section-title">
@@ -322,24 +386,35 @@ export function DashboardAnalyticsPreview() {
                 Average score and pass rate over time.
               </p>
             </div>
-            <label className="sr-only" htmlFor="analytics-interval">
-              Trend interval
-            </label>
-            <select
-              id="analytics-interval"
-              value={interval}
-              onChange={(event) => {
-                const value = event.target.value;
-                if (value === 'day' || value === 'week' || value === 'month') {
-                  setInterval(value);
-                }
-              }}
-              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-[#0070BB] focus:outline-none"
-            >
-              <option value="day">Daily</option>
-              <option value="week">Weekly</option>
-              <option value="month">Monthly</option>
-            </select>
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="sr-only" htmlFor="analytics-interval">
+                Trend interval
+              </label>
+              <select
+                id="analytics-interval"
+                value={interval}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  if (value === 'day' || value === 'week' || value === 'month') {
+                    setInterval(value);
+                  }
+                }}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-[#0070BB] focus:outline-none"
+              >
+                <option value="day">Daily</option>
+                <option value="week">Weekly</option>
+                <option value="month">Monthly</option>
+              </select>
+              <button
+                type="button"
+                disabled={trendData.length === 0 || performanceQuery.isLoading}
+                onClick={handleExportTrendCsv}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Export CSV
+              </button>
+            </div>
           </div>
           {performanceQuery.isLoading ||
           performanceQuery.isError ||
@@ -434,13 +509,24 @@ export function DashboardAnalyticsPreview() {
         </div>
 
         <div className="overflow-hidden rounded-xl border border-[#DCE4EE] bg-white">
-          <div className="border-b border-slate-100 px-5 py-4">
-            <h4 className="text-sm font-semibold text-slate-900">
-              Students Needing Attention
-            </h4>
-            <p className="mt-1 text-xs text-slate-500">
-              Lowest average scores across recorded attempts.
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+            <div>
+              <h4 className="text-sm font-semibold text-slate-900">
+                Students Needing Attention
+              </h4>
+              <p className="mt-1 text-xs text-slate-500">
+                Lowest average scores across recorded attempts.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={studentRows.length === 0 || weakStudentsQuery.isLoading}
+              onClick={handleExportWeakStudentsCsv}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </button>
           </div>
           {weakStudentsQuery.isLoading ? (
             <div className="flex items-center justify-center py-12 text-sm text-slate-500">

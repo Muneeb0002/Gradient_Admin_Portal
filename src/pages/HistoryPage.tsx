@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Eye, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Eye, Search } from 'lucide-react';
+import { toast } from 'sonner';
 import { LogoLoader } from '../components/common/LogoLoader';
 import { Modal } from '../components/common/Modal';
 import type { ChatHistoryItem } from '../types';
 import { useFetchHistoryList } from '../hooks/useFetchList';
+import { exportRowsToCsv, formatCsvDateTime } from '../utils/exportCsv';
 
 const PAGE_SIZE = 10;
 
@@ -52,6 +54,35 @@ export function HistoryPage() {
     const start = (safePage - 1) * PAGE_SIZE;
     return filteredHistory.slice(start, start + PAGE_SIZE);
   }, [filteredHistory, safePage]);
+
+  const handleExportCsv = () => {
+    const rows = filteredHistory.map((item) => ({
+      username: item.username ?? '',
+      mode: item.mode ?? '',
+      marks: item.marks ?? '',
+      query: item.query ?? '',
+      answer: item.answer ?? '',
+      createdAt: formatCsvDateTime(item.createdAt),
+    }));
+
+    const exported = exportRowsToCsv(rows, {
+      filename: 'ai-chat-logs',
+      headers: [
+        { key: 'username', displayLabel: 'Username' },
+        { key: 'mode', displayLabel: 'Mode' },
+        { key: 'marks', displayLabel: 'Marks' },
+        { key: 'query', displayLabel: 'Query' },
+        { key: 'answer', displayLabel: 'Answer' },
+        { key: 'createdAt', displayLabel: 'Timestamp' },
+      ],
+    });
+
+    if (exported) {
+      toast.success(`Exported ${rows.length} chat logs to CSV.`);
+    } else {
+      toast.info('No chat logs to export.');
+    }
+  };
 
   if (isLoading) {
     return <LogoLoader />;
@@ -112,6 +143,16 @@ export function HistoryPage() {
               className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
             />
           </div>
+
+          <button
+            type="button"
+            disabled={filteredHistory.length === 0}
+            onClick={handleExportCsv}
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </button>
         </div>
       </div>
 

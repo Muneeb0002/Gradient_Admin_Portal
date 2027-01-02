@@ -3,6 +3,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock3,
+  Download,
   Eye,
   LifeBuoy,
   Loader2,
@@ -11,6 +12,7 @@ import {
   UserRound,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { fetchIssues } from '../api/issues';
 import { getApiErrorMessage, getDateRangeParams } from '../api/normalize';
 import { LogoLoader } from '../components/common/LogoLoader';
 import { Modal } from '../components/common/Modal';
@@ -29,6 +31,7 @@ import type {
   IssuePriority,
   IssueStatus,
 } from '../types';
+import { exportRowsToCsv, formatCsvDateTime } from '../utils/exportCsv';
 
 const STATUS_OPTIONS: { value: IssueStatus | 'all'; label: string }[] = [
   { value: 'all', label: 'All statuses' },
@@ -47,6 +50,19 @@ const CATEGORY_OPTIONS: { value: string; label: string }[] = [
   { value: 'technical', label: 'Technical' },
   { value: 'other', label: 'Other' },
 ];
+
+const MIN_RESOLUTION_NOTE_LENGTH = 5;
+const MAX_RESOLUTION_NOTE_LENGTH = 3000;
+
+const STATUS_SUCCESS_MESSAGES: Record<
+  'open' | 'in_progress' | 'closed',
+  string
+> = {
+  in_progress:
+    'Issue moved to In Progress. You can now add a resolution note.',
+  open: 'Issue moved back to Open.',
+  closed: 'Issue closed successfully.',
+};
 
 function formatLabel(value: string) {
   return value.replaceAll('_', ' ');
@@ -147,6 +163,7 @@ export function IssuesPage() {
   const [assigneeFilter, setAssigneeFilter] = useState('all');
   const [dateRange, setDateRange] = useState<'all' | '7' | '30' | '90'>('all');
   const [selectedIssueId, setSelectedIssueId] = useState<string>();
+  const [isExporting, setIsExporting] = useState(false);
 
   const listParams = useMemo<IssueListParams>(() => {
     const params: IssueListParams = {
@@ -260,10 +277,8 @@ export function IssuesPage() {
     statusMutation.mutate(
       { issueId: selectedIssue.id, payload: { status } },
       {
-        onSuccess: (res) => {
-          toast.success(
-            res.message || `Issue status updated to ${formatLabel(status)}.`
-          );
+        onSuccess: () => {
+          toast.success(STATUS_SUCCESS_MESSAGES[status]);
         },
         onError: (err) => {
           toast.error(
@@ -287,6 +302,106 @@ export function IssuesPage() {
         },
       }
     );
+  };
+
+  const handleExportCsv = async () => {
+    if (isExporting) return;
+    if (totalCount === 0) {
+      toast.info('No issues to export.');
+      return;
+    }
+
+    setIsExporting(true);
+    try {
+      let allIssues: Issue[] = [];
+
+      if (totalCount <= issues.length && safePage === 1) {
+        allIssues = issues;
+      } else {
+        const baseFilterParams: IssueListParams = {};
+        if (listParams.status) baseFilterParams.status = listParams.status;
+        if (listParams.priority) {
+          baseFilterParams.priority = listParams.priority;
+        }
+        if (listParams.category) {
+          baseFilterParams.category = listParams.category;
+        }
+        if (listParams.assigneeId) {
+          baseFilterParams.assigneeId = listParams.assigneeId;
+        }
+        if (listParams.search) baseFilterParams.search = listParams.search;
+        if (listParams.fromDate) {
+          baseFilterParams.fromDate = listParams.fromDate;
+        }
+        if (listParams.toDate) baseFilterParams.toDate = listParams.toDate;
+
+        const seenIds = new Set<string>();
+        for (let page = 1; page <= 50; page++) {
+          const response = await fetchIssues({
+            ...baseFilterParams,
+            page,
+            limit: 100,
+          });
+          if (response.data.length === 0) break;
+
+          let addedCount = 0;
+          for (const issue of response.data) {
+            if (!seenIds.has(issue.id)) {
+              seenIds.add(issue.id);
+              allIssues.push(issue);
+              addedCount += 1;
+            }
+          }
+
+          if (addedCount === 0 || allIssues.length >= response.total) {
+            break;
+          }
+        }
+      }
+
+      const rows = allIssues.map((issue) => ({
+        issueId: issue.displayId,
+        title: issue.title,
+        category: formatLabel(issue.category),
+        priority: issue.priority,
+        status: formatLabel(issue.status),
+        studentName: issue.student.name,
+        studentEmail: issue.student.email,
+        assignee: getAssigneeLabel(issue),
+        description: issue.description,
+        resolutionNote: issue.resolutionNote,
+        createdAt: formatCsvDateTime(issue.createdAt),
+        resolvedAt: formatCsvDateTime(issue.resolvedAt),
+      }));
+
+      const exported = exportRowsToCsv(rows, {
+        filename: 'issues',
+        headers: [
+          { key: 'issueId', displayLabel: 'Issue ID' },
+          { key: 'title', displayLabel: 'Title' },
+          { key: 'category', displayLabel: 'Category' },
+          { key: 'priority', displayLabel: 'Priority' },
+          { key: 'status', displayLabel: 'Status' },
+          { key: 'studentName', displayLabel: 'Student Name' },
+          { key: 'studentEmail', displayLabel: 'Student Email' },
+          { key: 'assignee', displayLabel: 'Assignee' },
+          { key: 'description', displayLabel: 'Description' },
+          { key: 'resolutionNote', displayLabel: 'Resolution Note' },
+          { key: 'createdAt', displayLabel: 'Created At' },
+          { key: 'resolvedAt', displayLabel: 'Resolved At' },
+        ],
+      });
+
+      if (exported) {
+        toast.success(`Exported ${rows.length} issues to CSV.`);
+      } else {
+        toast.info('No issues to export.');
+      }
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Failed to export issues.'));
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   if (isLoading) {
@@ -328,6 +443,20 @@ export function IssuesPage() {
             resolutions.
           </p>
         </div>
+
+        <button
+          type="button"
+          disabled={isExporting || totalCount === 0}
+          onClick={handleExportCsv}
+          className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+        >
+          {isExporting ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Download className="h-3.5 w-3.5" />
+          )}
+          {isExporting ? 'Exporting...' : 'Export CSV'}
+        </button>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -712,44 +841,20 @@ export function IssuesPage() {
                 </section>
 
                 <section className="rounded-xl border border-slate-200 p-4">
-                  <label
-                    htmlFor="issue-assignee"
-                    className="text-xs font-semibold tracking-wide text-slate-500 uppercase"
-                  >
-                    Assign to admin
-                  </label>
-                  <select
-                    id="issue-assignee"
-                    value={selectedIssue.assignee?.id ?? ''}
-                    disabled={
+                  <IssueAssigneeControl
+                    key={`${selectedIssue.id}-${selectedIssue.assignee?.id ?? 'unassigned'}`}
+                    currentAssigneeId={selectedIssue.assignee?.id ?? ''}
+                    currentAssigneeName={selectedIssue.assignee?.name ?? ''}
+                    adminOptions={adminOptions}
+                    adminMap={adminMap}
+                    isLocked={
                       selectedIssue.status === 'closed' ||
-                      selectedIssue.status === 'resolved' ||
-                      isAnyMutationPending
+                      selectedIssue.status === 'resolved'
                     }
-                    onChange={(event) => handleAssignIssue(event.target.value)}
-                    className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-[#0070BB] focus:outline-none disabled:bg-slate-50 disabled:text-slate-500"
-                  >
-                    <option value="" disabled>
-                      Select an admin...
-                    </option>
-                    {selectedIssue.assignee?.id &&
-                      !adminMap.has(selectedIssue.assignee.id) && (
-                        <option value={selectedIssue.assignee.id}>
-                          {selectedIssue.assignee.name}
-                        </option>
-                      )}
-                    {adminOptions.map((admin) => (
-                      <option key={admin.id} value={admin.id}>
-                        {admin.name}
-                      </option>
-                    ))}
-                  </select>
-                  {assignMutation.isPending && (
-                    <p className="mt-1.5 flex items-center gap-1 text-[11px] text-slate-500">
-                      <Loader2 className="h-3 w-3 animate-spin" />
-                      Updating assignee...
-                    </p>
-                  )}
+                    isAssigning={assignMutation.isPending}
+                    disabled={isAnyMutationPending}
+                    onAssign={handleAssignIssue}
+                  />
                 </section>
               </div>
 
@@ -851,6 +956,91 @@ export function IssuesPage() {
   );
 }
 
+function IssueAssigneeControl({
+  currentAssigneeId,
+  currentAssigneeName,
+  adminOptions,
+  adminMap,
+  isLocked,
+  isAssigning,
+  disabled,
+  onAssign,
+}: {
+  currentAssigneeId: string;
+  currentAssigneeName: string;
+  adminOptions: { id: string; name: string; email: string }[];
+  adminMap: Map<string, { id: string; name: string; email: string }>;
+  isLocked: boolean;
+  isAssigning: boolean;
+  disabled: boolean;
+  onAssign: (assigneeId: string) => void;
+}) {
+  const [selectedAdminId, setSelectedAdminId] = useState(currentAssigneeId);
+  const canSubmit =
+    !isLocked &&
+    !disabled &&
+    Boolean(selectedAdminId) &&
+    selectedAdminId !== currentAssigneeId;
+
+  const assignedLabel = currentAssigneeId
+    ? adminMap.get(currentAssigneeId)?.name ||
+      currentAssigneeName ||
+      'Assigned admin'
+    : '';
+
+  return (
+    <div>
+      <label
+        htmlFor="issue-assignee"
+        className="text-xs font-semibold tracking-wide text-slate-500 uppercase"
+      >
+        Assign to admin
+      </label>
+      <div className="mt-2 flex items-center gap-2">
+        <select
+          id="issue-assignee"
+          value={selectedAdminId}
+          disabled={isLocked || disabled}
+          onChange={(event) => setSelectedAdminId(event.target.value)}
+          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-[#0070BB] focus:outline-none disabled:bg-slate-50 disabled:text-slate-500"
+        >
+          <option value="" disabled>
+            Select an admin...
+          </option>
+          {currentAssigneeId && !adminMap.has(currentAssigneeId) && (
+            <option value={currentAssigneeId}>
+              {currentAssigneeName || 'Assigned admin'}
+            </option>
+          )}
+          {adminOptions.map((admin) => (
+            <option key={admin.id} value={admin.id}>
+              {admin.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={!canSubmit}
+          onClick={() => onAssign(selectedAdminId)}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-[#0070BB] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#005A99] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isAssigning && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+          {isAssigning
+            ? 'Assigning...'
+            : currentAssigneeId
+              ? 'Update'
+              : 'Assign'}
+        </button>
+      </div>
+      <p className="mt-1.5 text-[11px] text-slate-500">
+        {assignedLabel
+          ? `Currently assigned to ${assignedLabel}.`
+          : 'Select an admin and click Assign.'}
+      </p>
+    </div>
+  );
+}
+
 function IssueResolutionForm({
   initialNote,
   isResolving,
@@ -867,19 +1057,34 @@ function IssueResolutionForm({
   onReopen: () => void;
 }) {
   const [note, setNote] = useState(initialNote);
+  const trimmedLength = note.trim().length;
+  const isTooShort =
+    trimmedLength > 0 && trimmedLength < MIN_RESOLUTION_NOTE_LENGTH;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = note.trim();
     if (!trimmed) {
-      toast.error('Add a resolution note before resolving this issue.');
+      toast.error('Please enter a resolution note before resolving this issue.');
+      return;
+    }
+    if (trimmed.length < MIN_RESOLUTION_NOTE_LENGTH) {
+      toast.error(
+        `Resolution note must be at least ${MIN_RESOLUTION_NOTE_LENGTH} characters.`
+      );
+      return;
+    }
+    if (trimmed.length > MAX_RESOLUTION_NOTE_LENGTH) {
+      toast.error(
+        `Resolution note must not exceed ${MAX_RESOLUTION_NOTE_LENGTH} characters.`
+      );
       return;
     }
     onResolve(trimmed);
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+    <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3">
       <label
         htmlFor="issue-resolution-note"
         className="block text-xs font-medium text-slate-700"
@@ -888,14 +1093,23 @@ function IssueResolutionForm({
       </label>
       <textarea
         id="issue-resolution-note"
-        required
         rows={3}
-        maxLength={1000}
+        maxLength={MAX_RESOLUTION_NOTE_LENGTH}
         value={note}
         onChange={(event) => setNote(event.target.value)}
-        placeholder="Describe the fix or action taken..."
+        placeholder="Describe the fix or action taken (minimum 5 characters)..."
         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
       />
+      <div className="flex items-center justify-between gap-2 text-[11px]">
+        <span className={isTooShort ? 'font-medium text-rose-600' : 'text-slate-500'}>
+          {isTooShort
+            ? `Enter at least ${MIN_RESOLUTION_NOTE_LENGTH} characters (${MIN_RESOLUTION_NOTE_LENGTH - trimmedLength} more needed).`
+            : `Minimum ${MIN_RESOLUTION_NOTE_LENGTH} characters required.`}
+        </span>
+        <span className="tabular-nums text-slate-400">
+          {trimmedLength} / {MAX_RESOLUTION_NOTE_LENGTH}
+        </span>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="submit"

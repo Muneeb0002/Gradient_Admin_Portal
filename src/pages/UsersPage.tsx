@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Download, Search } from 'lucide-react';
+import { toast } from 'sonner';
 import { LogoLoader } from '../components/common/LogoLoader';
 import { useFetchUsersList } from '../hooks/useFetchList';
+import { exportRowsToCsv, formatCsvDateTime } from '../utils/exportCsv';
 
 function formatDate(iso?: string) {
   if (!iso) return '—';
@@ -31,6 +33,32 @@ export function UsersPage() {
     });
   }, [data?.data, search]);
 
+  const handleExportCsv = () => {
+    const rows = filteredUsers.map((user) => ({
+      name:
+        [user.firstName, user.lastName].filter(Boolean).join(' ') ||
+        user.firstName ||
+        '',
+      email: user.email,
+      joinedAt: formatCsvDateTime(user.createdAt),
+    }));
+
+    const exported = exportRowsToCsv(rows, {
+      filename: 'students',
+      headers: [
+        { key: 'name', displayLabel: 'Name' },
+        { key: 'email', displayLabel: 'Email' },
+        { key: 'joinedAt', displayLabel: 'Joined Date' },
+      ],
+    });
+
+    if (exported) {
+      toast.success(`Exported ${rows.length} students to CSV.`);
+    } else {
+      toast.info('No students to export.');
+    }
+  };
+
   if (isLoading) {
     return <LogoLoader />;
   }
@@ -55,15 +83,27 @@ export function UsersPage() {
           </p>
         </div>
 
-        <div className="relative w-full sm:w-72">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search students..."
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
-          />
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:w-72">
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search students..."
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0070BB] focus:ring-2 focus:ring-[#0070BB]/15 focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="button"
+            disabled={filteredUsers.length === 0}
+            onClick={handleExportCsv}
+            className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#DCE4EE] bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </button>
         </div>
       </div>
 
